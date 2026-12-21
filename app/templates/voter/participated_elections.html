@@ -1,0 +1,323 @@
+{% extends "voter/base.html" %}
+{% block title %}Participated Elections | Voter Portal{% endblock %}
+{% block page_heading %}Participated Elections{% endblock %}
+
+{% block content %}
+<style>
+.participation-page {
+    width: 100%;
+}
+
+.participation-hero {
+    background: linear-gradient(115deg, #111e3b, #203f60, #164b59);
+    border-left: 5px solid #e5b653;
+    border-radius: 16px;
+    padding: 13px 20px;
+    margin-top: 16px;
+    margin-bottom: 15px;
+    box-shadow: 0 5px 14px rgba(16, 32, 58, .13);
+}
+
+.participation-eyebrow {
+    color: #e5b653;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.participation-hero h1 {
+    color: #fff;
+    font-size: 17px;
+    margin: 0;
+}
+
+.participation-hero p {
+    color: #d1deeb;
+    font-size: 13px;
+    margin: 9px 0 0;
+    line-height: 1.6;
+}
+
+.history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 17px;
+}
+
+.history-heading h2 {
+    color: #172b4d;
+    font-size: 18px;
+    margin: 0;
+}
+
+.history-count {
+    background: #eaf1fa;
+    color: #24466a;
+    border: 1px solid #d7e3f1;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.participation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 10px;
+}
+
+.participation-card {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dce5f0;
+    border-radius: 16px;
+    padding: 11px 14px;
+    box-shadow: 0 3px 10px rgba(25, 48, 78, .07);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.participation-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 11px 25px rgba(25, 48, 78, .12);
+}
+
+.participation-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #d9a441, #42bca7);
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 9px;
+}
+
+.card-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf3fa;
+    color: #24466a;
+    border-radius: 12px;
+    font-size: 14px;
+    background: linear-gradient(145deg, #183b63, #287c86);
+    color: #ffffff;
+    border: 2px solid #e5b653;
+    box-shadow: 0 3px 9px rgba(23, 55, 83, .2);
+}
+
+.election-icon {
+    width: 17px;
+    height: 15px;
+    display: block;
+    position: relative;
+    border: 2px solid #ffffff;
+    border-radius: 3px;
+    box-sizing: border-box;
+}
+.election-icon::before {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 5px;
+    left: 2px;
+    top: -7px;
+    border: 2px solid #ffffff;
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+}
+
+.card-status {
+    background: #e8f7ef;
+    color: #187447;
+    border: 1px solid #ccebd9;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    margin-left: auto;
+}
+
+.detail-block {
+    margin-top: 7px;
+}
+
+.detail-label {
+    color: #74849a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.detail-value {
+    color: #203653;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.election-title {
+    font-size: 14px;
+    color: #172b4d;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.description-value {
+    color: #586b82;
+    font-weight: 450;
+}
+
+.participation-date {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #f3f7fc;
+    border: 1px solid #e4ebf4;
+    border-radius: 11px;
+    padding: 7px 9px;
+}
+
+.date-icon {
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.participation-empty {
+    background: #fff;
+    border: 1px dashed #cbd8e8;
+    border-radius: 16px;
+    padding: 38px 20px;
+    text-align: center;
+    color: #64758b;
+}
+
+.empty-icon {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.participation-empty h3 {
+    color: #203653;
+    margin: 0 0 8px;
+}
+
+.participation-empty p {
+    margin: 0;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    .participation-hero {
+        padding: 21px 19px;
+    }
+    .participation-hero h1 {
+        font-size: 14px;
+    }
+    .participation-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="participation-page">
+
+    <section class="participation-hero">
+        <h1>History of Participated Elections</h1>
+    </section>
+
+    {% if participated_elections %}
+        <div class="history-heading">
+            <h2>Your Election History</h2>
+            <span class="history-count">{{ participated_elections|length }} Record(s)</span>
+        </div>
+
+        <div class="participation-grid">
+            {% for election in participated_elections %}
+            <section class="participation-card">
+
+                <div class="card-top">
+                    <div class="card-icon">
+    <svg class="election-logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M14 8h20v10c0 9-4 14-10 14s-10-5-10-14V8Z"
+              fill="#f4c45e" stroke="#fff0c2" stroke-width="1.8"/>
+        <path d="M14 13H7v5c0 6 4 9 10 9M34 13h7v5c0 6-4 9-10 9"
+              fill="none" stroke="#f4c45e" stroke-width="3" stroke-linecap="round"/>
+        <path d="M24 32v7M17 41h14"
+              fill="none" stroke="#f4c45e" stroke-width="3" stroke-linecap="round"/>
+        <path d="m24 13 1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5L24 13Z"
+              fill="#183b63"/>
+    </svg>
+</div>
+                    <span class="card-status">PARTICIPATED</span>
+                </div>
+
+                <div class="detail-block">
+                    <div class="detail-label">Election Name</div>
+                    <div class="detail-value election-title">
+                        {{ election.election_name }}
+                    </div>
+                </div>
+
+                <div class="detail-block">
+                    <div class="detail-label">Description</div>
+                    <div class="detail-value description-value">
+                        {{ election.description or "No description available." }}
+                    </div>
+                </div>
+
+                <div class="detail-block">
+                    <div class="detail-label">Participation Date</div>
+                    <div class="participation-date">
+                        <span class="date-icon">DATE</span>
+                        <span class="detail-value">
+                            {{ election.participated_at or "Not available" }}
+                        </span>
+                    </div>
+                </div>
+
+            </section>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <div class="participation-empty">
+            <div class="empty-icon">??</div>
+            <h3>No Participation Records</h3>
+            <p>Your participated elections will appear here.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+<style>
+.card-icon {
+    background: linear-gradient(145deg, #173b62, #236b78) !important;
+    border: 1px solid #d8aa4c;
+    box-shadow: 0 4px 12px rgba(23, 59, 98, .22);
+}
+.election-logo {
+    width: 29px;
+    height: 29px;
+    display: block;
+}
+</style>

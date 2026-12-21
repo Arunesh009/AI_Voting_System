@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Registration Successful</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, #dbeafe, transparent 42%),
+                linear-gradient(135deg, #eef2ff, #f8fafc 55%, #ecfdf5);
+            color: #172554;
+        }
+
+        .success-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 24px 24px 20px;
+            text-align: center;
+            background: rgba(255,255,255,.96);
+            border: 1px solid #e0e7ff;
+            border-radius: 20px;
+            box-shadow: 0 14px 38px rgba(30,64,175,.12);
+        }
+
+        .success-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 12px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #dcfce7, #bbf7d0);
+            color: #15803d;
+            font-size: 34px;
+            font-weight: 700;
+            box-shadow: 0 5px 14px rgba(22,163,74,.12);
+        }
+
+        h1 {
+            margin: 0 0 7px;
+            color: #166534;
+            font-size: 23px;
+            line-height: 1.25;
+        }
+
+        p {
+            margin: 7px 0;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .pending {
+            margin: 14px 0;
+            padding: 10px 12px;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #1e40af;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .reference-box {
+            margin: 14px 0;
+            padding: 13px;
+            border: 1px dashed #818cf8;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #eef2ff, #f5f3ff);
+        }
+
+        .reference-box p {
+            margin: 0 0 7px;
+            color: #4338ca;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .8px;
+        }
+
+        .reference-box strong {
+            display: block;
+            color: #1e3a8a;
+            font-size: clamp(13px, 3vw, 16px);
+            line-height: 1.4;
+            letter-spacing: .2px;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .reference-box button {
+            margin-top: 10px;
+            padding: 9px 15px;
+            border: 0;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(37,99,235,.18);
+        }
+
+        .reference-box button:hover {
+            filter: brightness(1.07);
+        }
+
+        .reference-box small {
+            display: block;
+            margin-top: 7px;
+            color: #475569;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        #copyMessage {
+            min-height: 15px;
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .home-link {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 9px 17px;
+            border-radius: 9px;
+            background: #e0e7ff;
+            color: #3730a3;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .home-link:hover {
+            background: #c7d2fe;
+        }
+
+        @media (max-width: 420px) {
+            .success-card { padding: 20px 16px 17px; }
+            h1 { font-size: 21px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="success-card">
+        <div class="success-icon" aria-hidden="true">&#10003;</div>
+        <h1>Registration Submitted!</h1>
+        <p>Your registration request has been received successfully.</p>
+        <div class="pending">
+            Your request is waiting for Admin approval.
+        </div>
+
+        <div class="reference-box">
+            <p>YOUR REGISTRATION REFERENCE NUMBER</p>
+            <strong id="referenceNumber">{{ reference_number }}</strong>
+            <button type="button" onclick="copyReference()">Copy Reference Number</button>
+            <small id="copyMessage" role="status" aria-live="polite"></small>
+            <small>Save this number to check your registration status later.</small>
+        </div>
+        <a class="home-link" href="/">Go to Homepage</a>
+    </main>
+
+    <script>
+        async function copyReference() {
+            const reference = document.getElementById("referenceNumber").textContent.trim();
+            const message = document.getElementById("copyMessage");
+
+            try {
+                await navigator.clipboard.writeText(reference);
+                message.textContent = "Copied!";
+            } catch (error) {
+                message.textContent =
+                    "Copy unavailable. Please select and copy the reference number manually.";
+            }
+        }
+    </script>
+</body>
+</html>

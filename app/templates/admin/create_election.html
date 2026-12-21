@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Election</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --text: #26364d;
+            --muted: #718096;
+            --border: #e2e8f0;
+            --blue: #315fc0;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: var(--text);
+        }
+
+        .topbar {
+            height: 76px;
+            padding: 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            background: rgba(255,255,255,.97);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 10px rgba(35,55,90,.04);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 14px;
+            border-radius: 9px;
+            background: #eaf1ff;
+            color: #2854a5;
+            border: 1px solid #d4e1ff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: .2s;
+        }
+
+        .back-btn:hover {
+            background: #dce8ff;
+            transform: translateY(-1px);
+        }
+
+        .topbar h1 {
+            font-size: 17px;
+            margin: 0;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            flex-shrink: 0;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 800;
+            background: linear-gradient(135deg,#2563eb,#8b5cf6);
+        }
+
+        .profile-name { font-size: 12px; font-weight: 700; }
+        .profile-role, .profile-date {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .content {
+            max-width: 1450px;
+            margin: 0 auto;
+            padding: 20px 28px 18px;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .page-heading h2 {
+            margin: 0;
+            font-size: 21px;
+            color: #243f70;
+        }
+
+        .page-heading p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .form-panel {
+            background: #fff;
+            padding: 19px 21px;
+            border-radius: 14px;
+            border: 1px solid #e3eaf5;
+            border-top: 4px solid #3974d8;
+            box-shadow: 0 5px 18px rgba(38,65,110,.08);
+            animation: appear .25s ease;
+        }
+
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(7px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-panel h2 {
+            margin: 0 0 15px;
+            font-size: 17px;
+            color: #2854a5;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 14px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 7px;
+            color: #344966;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd7e8;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            background: #fbfdff;
+            color: #26364d;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: #4c7fe0;
+            box-shadow: 0 0 0 3px rgba(76,127,224,.12);
+            background: #fff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 42px;
+            height: 42px;
+        }
+
+        .candidate-section {
+            margin-top: 2px;
+            padding: 14px;
+            border: 1px solid #dce7f7;
+            border-radius: 11px;
+            background: linear-gradient(135deg,#f7faff,#f3f7ff);
+        }
+
+        .candidate-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-bottom: 7px;
+        }
+
+        .candidate-heading h3 {
+            margin: 0;
+            color: #2854a5;
+            font-size: 15px;
+        }
+
+        .selected-count {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .candidate-description {
+            color: #718096;
+            font-size: 11px;
+            margin: 0 0 8px;
+        }
+
+        .selection-tools {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 8px 0 10px;
+        }
+
+        .small-btn {
+            border: 1px solid #d5e2fb;
+            padding: 7px 11px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            background: #e6eeff;
+            color: #3157a2;
+        }
+
+        .small-btn:hover { background: #d8e5ff; }
+
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 9px;
+            max-height: 330px;
+            overflow-y: auto;
+            padding: 2px 4px 2px 2px;
+        }
+
+        .candidate-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 10px 11px;
+            border: 1px solid #dce4f0;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: .18s;
+            background: #fff;
+            margin: 0;
+            min-width: 0;
+        }
+
+        .candidate-option:hover {
+            border-color: #8db4f5;
+            background: #f8fbff;
+        }
+
+        .candidate-option.selected {
+            border-color: #3974d8;
+            background: #eaf2ff;
+            box-shadow: inset 3px 0 #3974d8;
+        }
+
+        .candidate-option input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin: 2px 0 0;
+            flex-shrink: 0;
+            accent-color: #315fc0;
+            cursor: pointer;
+        }
+
+        .candidate-info { min-width: 0; }
+
+        .candidate-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: #263d60;
+            margin-bottom: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .candidate-party {
+            color: #64748b;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .candidate-id {
+            color: #8b9bb1;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .no-candidates {
+            padding: 17px;
+            background: #fff7ed;
+            color: #9a3412;
+            border-radius: 9px;
+            border: 1px solid #fed7aa;
+            line-height: 1.5;
+            font-size: 12px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .create-btn {
+            background: linear-gradient(120deg,#3478df,#3156bd);
+            color: white;
+            border: none;
+            padding: 10px 19px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(49,95,192,.2);
+        }
+
+        .create-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .cancel-btn {
+            background: #eef2f7;
+            color: #42536b;
+            border: 1px solid #dce3ed;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .cancel-btn:hover { background: #e2e8f0; }
+
+        .toast {
+            position: fixed;
+            top: 91px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            padding: 12px 20px;
+            border-radius: 9px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 6px 22px rgba(0,0,0,.16);
+            max-width: calc(100% - 30px);
+            text-align: center;
+            animation: appear .2s ease;
+        }
+
+        .toast.error { background: #c74750; }
+        .toast.success { background: #16845b; }
+
+        @media (max-width: 900px) {
+            .candidate-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        }
+
+        @media (max-width: 650px) {
+            .topbar { height: auto; min-height: 70px; padding: 10px 13px; }
+            .topbar-left { gap: 8px; }
+            .topbar h1 { font-size: 14px; }
+            .breadcrumb { font-size: 9px; }
+            .back-btn { padding: 8px 9px; font-size: 11px; }
+            .admin-profile { padding: 5px 7px; gap: 6px; }
+            .avatar { width: 29px; height: 29px; }
+            .profile-name { max-width: 75px; overflow: hidden; text-overflow: ellipsis; }
+            .profile-date { display: none; }
+            .content { padding: 17px 12px; }
+            .page-heading h2 { font-size: 18px; }
+            .form-panel { padding: 15px 12px; }
+            .details-grid { grid-template-columns: 1fr; gap: 0; }
+            .candidate-grid { grid-template-columns: 1fr; max-height: 42vh; }
+        }
+
+        @media (min-width: 1000px) and (max-height: 850px) {
+            .content { padding-top: 13px; }
+            .page-heading { margin-bottom: 10px; }
+            .form-panel { padding-top: 15px; padding-bottom: 14px; }
+            .candidate-grid { max-height: 270px; }
+            .form-group { margin-bottom: 10px; }
+        }
+    
+/* DASHBOARD MATCH + VIBRANT ELECTION CARD */
+.topbar {
+    height: 92px;
+    min-height: 92px;
+    padding: 0 30px;
+    background: #1c2b43;
+    border-bottom: 1px solid #334763;
+    box-shadow: 0 5px 18px rgba(15,23,42,.16);
+}
+.topbar h1 {
+    color: #fff;
+    font-size: 25px;
+    font-weight: 800;
+}
+.topbar .breadcrumb {
+    color: #c1cde0;
+    font-size: 13px;
+}
+.back-btn {
+    color: #fff;
+    background: linear-gradient(135deg,#3978df,#6854d8);
+    border: 1px solid rgba(255,255,255,.2);
+    box-shadow: 0 3px 10px rgba(0,0,0,.16);
+}
+.back-btn:hover {
+    color: #fff;
+    background: linear-gradient(135deg,#2864c7,#5541c2);
+}
+.admin-profile {
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.17);
+    box-shadow: 0 4px 12px rgba(0,0,0,.10);
+}
+.admin-profile .profile-name { color: #fff; }
+.admin-profile .profile-role { color: #d5deec; }
+.admin-profile .profile-date { color: #a9c7ff; }
+.avatar {
+    background: linear-gradient(135deg,#3b82f6,#8b5cf6);
+    color: #fff;
+}
+
+.form-panel {
+    border: 1px solid #d9e3f5;
+    border-top: 4px solid #536dfe;
+    border-radius: 15px;
+    background: linear-gradient(145deg,#fff 0%,#fbfcff 65%,#f3fbff 100%);
+    box-shadow: 0 7px 22px rgba(49,75,145,.12);
+}
+.form-panel h2 {
+    padding: 11px 14px;
+    margin: 0 0 16px;
+    border-radius: 9px;
+    color: #fff;
+    background: linear-gradient(105deg,#315fc0 0%,#6554ce 55%,#168f91 100%);
+    box-shadow: 0 4px 12px rgba(65,85,180,.18);
+}
+.candidate-section {
+    border: 1px solid #cbdcf5;
+    background: linear-gradient(130deg,#eef4ff 0%,#f4efff 52%,#eafafa 100%);
+}
+.candidate-heading h3 { color: #365bb5; }
+.selected-count {
+    color: #fff;
+    background: linear-gradient(110deg,#456bd5,#7655ce,#159b99);
+}
+.small-btn {
+    color: #fff;
+    border: 0;
+    background: linear-gradient(110deg,#426bd0,#6954c8);
+}
+.small-btn:hover {
+    color: #fff;
+    background: linear-gradient(110deg,#3158bd,#5742b7);
+}
+.candidate-option {
+    border: 1px solid #d8e1f2;
+    border-left: 3px solid #7b72dc;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(50,70,120,.04);
+}
+.candidate-option:hover {
+    border-color: #78a6e9;
+    border-left-color: #159b99;
+    background: #f2fbff;
+}
+.candidate-option.selected {
+    border-color: #6688e5;
+    border-left: 4px solid #159b99;
+    background: linear-gradient(110deg,#eaf1ff,#f2edff);
+    box-shadow: 0 3px 10px rgba(73,92,180,.10);
+}
+.candidate-option input[type="checkbox"] { accent-color: #536dce; }
+.create-btn {
+    background: linear-gradient(110deg,#315fc0,#6854ce 55%,#159b99);
+    box-shadow: 0 4px 11px rgba(68,83,180,.2);
+}
+.create-btn:hover {
+    background: linear-gradient(110deg,#284fa8,#5743bd 55%,#10817f);
+    box-shadow: 0 5px 13px rgba(68,83,180,.25);
+}
+.cancel-btn {
+    color: #42536b;
+    background: #eef2f8;
+    border: 1px solid #d5deeb;
+}
+@media (max-width: 650px) {
+    .topbar {
+        height: auto;
+        min-height: 82px;
+        padding: 10px 13px;
+    }
+    .topbar h1 { font-size: 19px; }
+    .topbar .breadcrumb { font-size: 11px; }
+}
+
+
+
+
+/* COMPACT CARD + PROPER HEADING ICONS */
+.form-panel {
+    padding: 14px 20px !important;
+}
+.form-panel h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 13px !important;
+    margin-bottom: 11px !important;
+}
+.heading-icon {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+.candidate-heading h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.candidate-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.candidate-section {
+    padding: 10px 12px !important;
+}
+.form-group {
+    margin-bottom: 10px !important;
+}
+.form-actions {
+    margin-top: 10px !important;
+}
+.candidate-option {
+    padding: 8px 10px !important;
+}
+@media (max-width: 650px) {
+    .form-panel {
+        padding: 12px !important;
+    }
+}
+
+
+/* Candidate Management matching purple theme */
+.page-heading h2 {
+    color: #5b21b6 !important;
+}
+
+.form-panel {
+    border: 1px solid #e4dcf7 !important;
+    border-top: 4px solid #7c3aed !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,.06) !important;
+}
+
+.form-panel h2 {
+    background: linear-gradient(120deg,#7c3aed,#5b21b6) !important;
+    box-shadow: 0 4px 12px rgba(124,58,237,.18) !important;
+}
+
+.candidate-section {
+    background: linear-gradient(135deg,#faf8ff,#f4f0ff) !important;
+    border: 1px solid #e3d9fa !important;
+    border-radius: 11px !important;
+}
+
+.candidate-heading h3 {
+    color: #5b21b6 !important;
+}
+
+.selected-count {
+    background: linear-gradient(110deg,#7c3aed,#5b21b6) !important;
+    color: #fff !important;
+}
+
+.selection-tools {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    width: 100%;
+}
+
+.selection-tools .small-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    background: linear-gradient(120deg,#7c3aed,#5b21b6) !important;
+    color: #fff !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    padding: 8px 13px !important;
+}
+
+.selection-tools .small-btn:hover {
+    background: linear-gradient(120deg,#6d28d9,#4c1d95) !important;
+}
+
+.candidate-search {
+    height: 34px;
+    width: 250px;
+    max-width: 100%;
+    margin-left: auto;
+    padding: 7px 12px;
+    border: 1px solid #d8ccef;
+    border-radius: 8px;
+    outline: none;
+    background: linear-gradient(110deg,#f5f0ff,#fff);
+    color: #26364d;
+    font-size: 12px;
+}
+
+.candidate-search:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(124,58,237,.12);
+    background: #fff;
+}
+
+/* Show one row of three candidates; scroll for the remaining candidates */
+.candidate-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+    grid-auto-rows: 66px;
+    align-content: start;
+    height: 74px !important;
+    max-height: 74px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 2px 5px 2px 2px !important;
+}
+
+.candidate-option {
+    height: 62px;
+    min-height: 62px;
+    padding: 6px 9px !important;
+    border: 1px solid #e2d9f4 !important;
+    border-left: 3px solid #a78bfa !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+    box-shadow: 0 2px 6px rgba(91,33,182,.05);
+}
+
+.candidate-option:hover {
+    border-color: #a78bfa !important;
+    border-left-color: #7c3aed !important;
+    background: #faf7ff !important;
+}
+
+.candidate-option.selected {
+    border-color: #a78bfa !important;
+    border-left: 4px solid #5b21b6 !important;
+    background: linear-gradient(110deg,#f1eaff,#faf7ff) !important;
+    box-shadow: 0 3px 9px rgba(91,33,182,.10) !important;
+}
+
+.candidate-option input[type="checkbox"] {
+    accent-color: #7c3aed !important;
+}
+
+.create-btn {
+    background: linear-gradient(120deg,#7c3aed,#5b21b6) !important;
+    box-shadow: 0 4px 11px rgba(124,58,237,.2) !important;
+}
+
+.create-btn:hover {
+    background: linear-gradient(120deg,#6d28d9,#4c1d95) !important;
+}
+
+@media (max-width: 650px) {
+    .selection-tools {
+        flex-wrap: wrap !important;
+    }
+
+    .candidate-search {
+        width: 100%;
+        flex: 1 1 100%;
+        margin-left: 0;
+    }
+
+    .candidate-grid {
+        grid-template-columns: 1fr !important;
+        height: 74px !important;
+        max-height: 74px !important;
+    }
+}
+
+
+/* Premium candidate cards */
+.candidate-option {
+    position: relative !important;
+    overflow: hidden !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    padding: 6px 10px !important;
+    border: 1px solid #e2d8f5 !important;
+    border-left: 4px solid #a78bfa !important;
+    border-radius: 11px !important;
+    background: linear-gradient(120deg, #ffffff 0%, #f8f5ff 100%) !important;
+    box-shadow: 0 3px 9px rgba(91, 33, 182, .07) !important;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
+}
+
+.candidate-option::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 38px;
+    height: 100%;
+    background: linear-gradient(135deg, transparent, rgba(167,139,250,.12));
+    pointer-events: none;
+}
+
+.candidate-option:hover {
+    transform: translateY(-1px);
+    border-color: #a78bfa !important;
+    border-left-color: #7c3aed !important;
+    background: linear-gradient(120deg, #faf7ff, #f1eaff) !important;
+    box-shadow: 0 5px 13px rgba(91, 33, 182, .13) !important;
+}
+
+.candidate-option.selected {
+    border: 1px solid #a78bfa !important;
+    border-left: 4px solid #6d28d9 !important;
+    background: linear-gradient(115deg, #eee7ff, #faf7ff) !important;
+    box-shadow: 0 4px 12px rgba(109, 40, 217, .15) !important;
+}
+
+.candidate-option input[type="checkbox"] {
+    width: 16px !important;
+    height: 16px !important;
+    accent-color: #6d28d9 !important;
+    cursor: pointer;
+}
+
+.candidate-info {
+    min-width: 0;
+}
+
+.candidate-name {
+    color: #39206f !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+    letter-spacing: .1px;
+}
+
+.candidate-party {
+    color: #625477 !important;
+    font-size: 10px !important;
+}
+
+.candidate-id {
+    color: #7c3aed !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    letter-spacing: .35px;
+}
+
+
+/* HIGH CONTRAST - INDIVIDUALLY HIGHLIGHTED CANDIDATE FIELDS */
+
+.candidate-option {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    padding: 5px 9px !important;
+    border: 1px solid #c4b5fd !important;
+    border-left: 4px solid #7c3aed !important;
+    border-radius: 11px !important;
+    background: linear-gradient(125deg,#ede9fe 0%,#f5f3ff 48%,#e0e7ff 100%) !important;
+    box-shadow: 0 3px 10px rgba(76,29,149,.13) !important;
+    transition: all .2s ease !important;
+}
+
+.candidate-option:hover {
+    border-color: #7c3aed !important;
+    border-left-color: #4c1d95 !important;
+    background: linear-gradient(125deg,#ddd6fe,#ede9fe,#dbeafe) !important;
+    box-shadow: 0 5px 14px rgba(76,29,149,.22) !important;
+    transform: translateY(-1px);
+}
+
+.candidate-option.selected {
+    border: 2px solid #6d28d9 !important;
+    border-left: 5px solid #4c1d95 !important;
+    background: linear-gradient(125deg,#c4b5fd 0%,#ede9fe 52%,#c7d2fe 100%) !important;
+    box-shadow: 0 4px 15px rgba(91,33,182,.25) !important;
+}
+
+.candidate-option input[type="checkbox"] {
+    flex: 0 0 auto !important;
+    width: 17px !important;
+    height: 17px !important;
+    accent-color: #6d28d9 !important;
+}
+
+.candidate-info {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) auto !important;
+    grid-template-rows: 23px 19px !important;
+    align-items: center !important;
+    gap: 3px 6px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+}
+
+.candidate-name {
+    grid-column: 1 / -1 !important;
+    display: block !important;
+    width: 100% !important;
+    padding: 3px 7px !important;
+    border-radius: 5px !important;
+    background: linear-gradient(100deg,#5b21b6,#7c3aed) !important;
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 16px !important;
+    letter-spacing: .15px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    box-shadow: 0 2px 5px rgba(76,29,149,.18) !important;
+}
+
+.candidate-party {
+    display: block !important;
+    min-width: 0 !important;
+    padding: 3px 6px !important;
+    border: 1px solid #93c5fd !important;
+    border-radius: 5px !important;
+    background: #dbeafe !important;
+    color: #1e40af !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    line-height: 12px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+.candidate-id {
+    display: block !important;
+    padding: 3px 6px !important;
+    border: 1px solid #6ee7b7 !important;
+    border-radius: 5px !important;
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    line-height: 12px !important;
+    white-space: nowrap !important;
+}
+
+.candidate-option.selected .candidate-name {
+    background: linear-gradient(100deg,#4c1d95,#6d28d9) !important;
+}
+
+.candidate-option.selected .candidate-party {
+    background: #bfdbfe !important;
+    border-color: #60a5fa !important;
+}
+
+.candidate-option.selected .candidate-id {
+    background: #a7f3d0 !important;
+    border-color: #34d399 !important;
+}
+
+
+/* Premium Election Name and Description Fields */
+.form-group label,
+.form-panel label {
+    display: block !important;
+    color: #4c1d95 !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    margin-bottom: 8px !important;
+    letter-spacing: .2px !important;
+}
+
+#election-name,
+#election-description {
+    width: 100% !important;
+    border: 1px solid #c4b5fd !important;
+    border-left: 4px solid #7c3aed !important;
+    border-radius: 10px !important;
+    background: linear-gradient(115deg,#f5f0ff,#ffffff 65%,#eef2ff) !important;
+    color: #312e4b !important;
+    padding: 11px 13px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 3px 9px rgba(91,33,182,.08) !important;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
+}
+
+#election-name {
+    min-height: 43px !important;
+}
+
+#election-description {
+    resize: vertical !important;
+    line-height: 1.6 !important;
+}
+
+#election-name::placeholder,
+#election-description::placeholder {
+    color: #9686b5 !important;
+    font-weight: 400 !important;
+}
+
+#election-name:focus,
+#election-description:focus {
+    outline: none !important;
+    border-color: #7c3aed !important;
+    border-left-color: #4c1d95 !important;
+    background: linear-gradient(115deg,#ede9fe,#ffffff) !important;
+    box-shadow: 0 0 0 3px rgba(124,58,237,.15),
+                0 4px 12px rgba(91,33,182,.12) !important;
+}
+
+.form-group:focus-within label {
+    color: #6d28d9 !important;
+}
+
+
+
+/* Correct candidate card layout: checkbox + name, then party + ID */
+.candidate-option {
+    display: grid !important;
+    grid-template-columns: 19px minmax(0, 1fr) !important;
+    grid-template-rows: 1fr !important;
+    align-items: center !important;
+    gap: 0 7px !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    padding: 5px 8px !important;
+    overflow: hidden !important;
+}
+
+.candidate-option input[type="checkbox"] {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-self: start !important;
+    justify-self: center !important;
+    margin: 8px 0 0 !important;
+    width: 16px !important;
+    height: 16px !important;
+    flex: none !important;
+}
+
+.candidate-info {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: 23px 19px !important;
+    align-content: center !important;
+    align-items: center !important;
+    gap: 3px 6px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+}
+
+.candidate-name {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+}
+
+.candidate-party {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+}
+
+.candidate-id {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    white-space: nowrap !important;
+}
+
+
+/* Stable two-row candidate card structure */
+.candidate-option {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    padding: 4px 8px !important;
+    gap: 3px !important;
+    overflow: hidden !important;
+}
+
+.candidate-info {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+.candidate-name-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 23px !important;
+}
+
+.candidate-name-row .candidate-checkbox {
+    display: block !important;
+    position: static !important;
+    flex: 0 0 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    accent-color: #6d28d9 !important;
+}
+
+.candidate-name-row .candidate-name {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+.candidate-meta-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 19px !important;
+    padding-left: 23px !important;
+}
+
+.candidate-meta-row .candidate-party {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+.candidate-meta-row .candidate-id {
+    flex: 0 0 auto !important;
+}
+
+
+/* Topbar alignment after removing Back button */
+.topbar-left {
+    gap: 0 !important;
+}
+
+.topbar-left > div {
+    margin-left: 0 !important;
+}
+
+
+/* WHITE ELECTION FORM + ROOT BORDER */
+
+.content {
+    border: 1px solid #d8d1e8 !important;
+    border-radius: 13px !important;
+    background: #f3f6fb !important;
+}
+
+.form-panel {
+    background: #ffffff !important;
+    border: 1px solid #d9d3e6 !important;
+    border-top: 4px solid #7c3aed !important;
+    box-shadow: 0 5px 18px rgba(38, 45, 75, .07) !important;
+}
+
+.candidate-section {
+    background: #ffffff !important;
+    border: 1px solid #d9d3e6 !important;
+    border-radius: 11px !important;
+}
+
+/* Preserve existing candidate card designs */
+.candidate-option {
+    /* Existing candidate colors remain unchanged */
+}
+
+
+/* ROOT CONTAINER - COMPACT WITH FULL BORDER */
+
+main.content {
+    max-width: 1390px !important;
+    width: calc(100% - 52px) !important;
+    margin: 14px auto !important;
+    padding: 17px 22px 16px !important;
+    border: 1.5px solid #c9bfdc !important;
+    border-radius: 12px !important;
+    background: #f3f6fb !important;
+    box-shadow: 0 2px 9px rgba(55, 45, 85, .045) !important;
+}
+
+
+
+/* COMPACT CREATE NEW ELECTION CARD */
+
+.form-panel {
+    max-width: 1080px !important;
+    width: 100% !important;
+    padding: 12px 14px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    border-radius: 11px !important;
+}
+
+.form-panel > h2 {
+    margin-top: 0 !important;
+    margin-bottom: 9px !important;
+}
+
+.form-panel .details-grid {
+    gap: 9px !important;
+}
+
+.form-panel .candidate-section {
+    margin-top: 8px !important;
+}
+
+
+/* REDUCE CREATE ELECTION CARD HEIGHT */
+
+.form-panel {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+}
+
+.form-panel > h2 {
+    margin-top: 0 !important;
+    margin-bottom: 6px !important;
+}
+
+.form-panel .form-group {
+    margin-bottom: 7px !important;
+}
+
+.form-panel label {
+    margin-bottom: 3px !important;
+}
+
+.form-panel input:not([type="checkbox"]),
+.form-panel select {
+    min-height: 36px !important;
+}
+
+.form-panel textarea {
+    min-height: 42px !important;
+}
+
+.form-panel .candidate-section {
+    margin-top: 6px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+}
+
+
+/* FURTHER REDUCE ELECTION PANEL HEIGHT */
+
+.form-panel {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+}
+
+.form-panel > h2 {
+    margin-bottom: 4px !important;
+}
+
+.form-panel .form-group {
+    margin-bottom: 5px !important;
+}
+
+.form-panel label {
+    margin-bottom: 2px !important;
+}
+
+.form-panel .candidate-section {
+    margin-top: 4px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <div>
+            <h1>Create New Election</h1>
+            <div class="breadcrumb">Admin Portal / Election Management / Create Election</div>
+        </div>
+    </div>
+
+    <div class="admin-profile">
+        <div class="avatar">{{ (username or 'A')[:1]|upper }}</div>
+        <div class="profile-details">
+            <div class="profile-name">{{ username }}</div>
+            <div class="profile-role">Administrator</div>
+            <div class="profile-date"><span id="admin-current-date">Loading date...</span></div>
+        </div>
+    </div>
+</header>
+
+<main class="content">
+    <div class="page-heading">
+        <div>
+            <h2>Set Up Your Election</h2>
+            <p>Enter election details and choose registered candidates.</p>
+        </div>
+    </div>
+
+    <div class="form-panel">
+        <h2><svg class="heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Create New Election</h2>
+
+        <form method="POST"
+              action="{{ url_for('elections.election_list') }}"
+              id="createElectionForm">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="details-grid">
+                <div class="form-group">
+                    <label for="election-name">Election Name</label>
+                    <input
+                        type="text"
+                        id="election-name"
+                        name="election_name"
+                        placeholder="Enter election name"
+                        maxlength="150"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="election-description">Description</label>
+                    <textarea
+                        id="election-description"
+                        name="description"
+                        placeholder="Enter election description (optional)"></textarea>
+                </div>
+            </div>
+
+            <section class="candidate-section">
+                <div class="candidate-heading">
+                    <h3><svg class="candidate-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M17 11h6" /></svg>Select Candidates</h3>
+                    <span class="selected-count" id="selectedCount">0 Selected</span>
+                </div>
+
+                <p class="candidate-description">
+                    Select the candidates who will participate in this election.
+                    You can select multiple candidates.
+                </p>
+
+                {% if registered_candidates %}
+                    <div class="selection-tools">
+                        <button type="button" class="small-btn" id="selectAllBtn">
+                            Select All
+                        </button>
+                        <button type="button" class="small-btn" id="clearAllBtn">
+                            Clear Selection
+                        </button>
+                        <input type="search"
+                               id="candidateSearch"
+                               class="candidate-search"
+                               placeholder="Search candidates..."
+                               aria-label="Search candidates">
+                    </div>
+
+                    <div class="candidate-grid" id="candidateGrid">
+                        {% for candidate in registered_candidates %}
+                            <label class="candidate-option">
+                                <div class="candidate-info">
+                                    <div class="candidate-name-row">
+                                        <input
+                                            type="checkbox"
+                                            name="candidate_ids"
+                                            value="{{ candidate.id }}"
+                                            class="candidate-checkbox">
+                                        <div class="candidate-name">
+                                            {{ candidate.candidate_name }}
+                                        </div>
+                                    </div>
+                                    <div class="candidate-meta-row">
+                                        <div class="candidate-party">
+                                            Party: {{ candidate.party_name }}
+                                        </div>
+                                        <div class="candidate-id">
+                                            CAN-{{ "%04d"|format(candidate.id) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="no-candidates">
+                        <strong>No registered candidates found!</strong><br>
+                        Please go to Candidate Management and register candidates
+                        before creating an election.
+                    </div>
+                {% endif %}
+            </section>
+
+            <div class="form-actions">
+                <button
+                    type="submit"
+                    class="create-btn"
+                    {% if not registered_candidates %}disabled{% endif %}>
+                    Create Election
+                </button>
+
+                <a
+                    class="cancel-btn"
+                    href="{{ url_for('elections.election_list') }}"
+                    style="text-decoration:none;display:inline-flex;align-items:center;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    const dateElement = document.getElementById("admin-current-date");
+    if (dateElement) {
+        dateElement.textContent = new Intl.DateTimeFormat(undefined, {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        }).format(new Date());
+    }
+
+    function showInAppToast(message, category) {
+        const toast = document.createElement("div");
+        toast.className = "toast " + (category || "error");
+        toast.textContent = message;
+        toast.setAttribute("role", "status");
+        toast.setAttribute("aria-live", "polite");
+        document.body.appendChild(toast);
+        setTimeout(function () { toast.remove(); }, 2800);
+    }
+
+    const candidateCheckboxes = document.querySelectorAll(".candidate-checkbox");
+    const selectedCount = document.getElementById("selectedCount");
+
+    function updateCandidateSelection() {
+        let count = 0;
+        candidateCheckboxes.forEach(function(checkbox) {
+            const card = checkbox.closest(".candidate-option");
+            if (checkbox.checked) {
+                count++;
+                card.classList.add("selected");
+            } else {
+                card.classList.remove("selected");
+            }
+        });
+        if (selectedCount) selectedCount.textContent = count + " Selected";
+    }
+
+    candidateCheckboxes.forEach(function(checkbox) {
+        checkbox.addEventListener("change", updateCandidateSelection);
+    });
+
+    const selectAllBtn = document.getElementById("selectAllBtn");
+    if (selectAllBtn) {
+        selectAllBtn.addEventListener("click", function() {
+            candidateCheckboxes.forEach(function(checkbox) {
+                checkbox.checked = true;
+            });
+            updateCandidateSelection();
+        });
+    }
+
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    if (clearAllBtn) {
+        clearAllBtn.addEventListener("click", function() {
+            candidateCheckboxes.forEach(function(checkbox) {
+                checkbox.checked = false;
+            });
+            updateCandidateSelection();
+        });
+    }
+
+    const createElectionForm = document.getElementById("createElectionForm");
+    if (createElectionForm) {
+        createElectionForm.addEventListener("submit", function(event) {
+            const checkedCandidates = document.querySelectorAll(
+                ".candidate-checkbox:checked"
+            );
+            if (checkedCandidates.length === 0) {
+                event.preventDefault();
+                showInAppToast(
+                    "Please select at least one candidate.",
+                    "error"
+                );
+            }
+        });
+    }
+
+
+    // Candidate search: filters visible cards only; selection remains unchanged.
+    const candidateSearch = document.getElementById("candidateSearch");
+    if (candidateSearch) {
+        candidateSearch.addEventListener("input", function() {
+            const query = this.value.trim().toLowerCase();
+
+            candidateCheckboxes.forEach(function(checkbox) {
+                const card = checkbox.closest(".candidate-option");
+                const searchableText = card.textContent.toLowerCase();
+                card.style.display = searchableText.includes(query) ? "" : "none";
+            });
+        });
+    }
+
+    updateCandidateSelection();
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            showInAppToast(
+                {{ message|tojson }},
+                {{ category|tojson }}
+            );
+        {% endfor %}
+    {% endwith %}
+</script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+{% extends "voter/base.html" %}
+
+{% block title %}My Voter ID | AI Voting System{% endblock %}
+{% block page_heading %}My Voter ID{% endblock %}
+
+{% block extra_head %}
+<style>
+    .page {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 8px 12px 20px;
+        text-align: center;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .page h1 {
+        color: #14264d;
+        margin: 0 0 5px;
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    .page-intro {
+        color: #718096;
+        font-size: 11px;
+        margin: 0 0 12px;
+    }
+
+    .id-card {
+        width: 100%;
+        max-width: 350px;
+        margin: 10px auto;
+        overflow: hidden;
+        border: 1px solid #c9ad70;
+        border-radius: 12px;
+        background: #fffdf8;
+        text-align: left;
+        box-shadow: 0 9px 24px rgba(20, 38, 77, .16);
+    }
+
+    .card-header {
+        position: relative;
+        padding: 12px 15px 10px;
+        color: #fff;
+        background: linear-gradient(115deg, #101d38, #1c405d);
+        border-bottom: 3px solid #d8b15c;
+    }
+
+    .brand-label {
+        color: #e7c879;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: 1.8px;
+        margin-bottom: 5px;
+    }
+
+    .card-header h2 {
+        margin: 0 0 3px;
+        font-size: 15px;
+        font-weight: 850;
+        letter-spacing: 1px;
+    }
+
+    .card-header p {
+        margin: 0;
+        color: #d5e2ed;
+        font-size: 9px;
+    }
+
+    .demo-label {
+        display: inline-block;
+        margin-top: 7px;
+        padding: 4px 9px;
+        border: 1px solid #d8b15c;
+        border-radius: 4px;
+        background: rgba(255,255,255,.08);
+        color: #ffe3a0;
+        font-size: 8px;
+        font-weight: 900;
+        letter-spacing: .8px;
+    }
+
+    .card-body {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 13px;
+        background: linear-gradient(130deg, #fffdf8, #f1eadb);
+    }
+
+    .photo-frame {
+        flex: 0 0 72px;
+        width: 72px;
+        height: 86px;
+        padding: 3px;
+        border: 1px solid #c7a45a;
+        border-radius: 7px;
+        background: #fff;
+        box-shadow: 0 3px 8px rgba(20,38,77,.13);
+    }
+
+    .voter-photo {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 4px;
+        background: #e8eef5;
+    }
+
+    .details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .detail-label {
+        margin: 0 0 3px;
+        color: #63738a;
+        font-size: 8px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .detail-value {
+        margin: 0 0 10px;
+        color: #172b49;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .voter-number {
+        display: inline-block;
+        padding: 6px 8px;
+        border: 1px solid #b9954c;
+        border-radius: 5px;
+        background: #f8e9bd;
+        color: #172b49;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: .5px;
+        overflow-wrap: anywhere;
+    }
+
+    .card-footer {
+        padding: 7px 9px;
+        border-top: 1px solid #e2d7c1;
+        background: #eee6d6;
+        color: #40516a;
+        text-align: center;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: .8px;
+    }
+
+    .no-print {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 13px auto;
+    }
+
+    .no-print button,
+    .back-link {
+        display: inline-block;
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: linear-gradient(100deg, #14264d, #087e8b);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .back-link {
+        background: #53677f;
+    }
+
+    @media(max-width: 480px) {
+        .page {
+            padding-left: 4px;
+            padding-right: 4px;
+        }
+
+        .id-card {
+            max-width: 340px;
+        }
+
+        .card-body {
+            gap: 10px;
+            padding: 11px 10px;
+        }
+
+        .photo-frame {
+            flex-basis: 68px;
+            width: 68px;
+            height: 82px;
+        }
+
+        .detail-value {
+            font-size: 12px;
+        }
+
+        .voter-number {
+            font-size: 10px;
+        }
+    }
+
+    @media print {
+        @page {
+            size: auto;
+            margin: 10mm;
+        }
+
+        .sidebar,
+        .topbar,
+        .portal-footer,
+        .no-print,
+        .page h1,
+        .page-intro {
+            display: none !important;
+        }
+
+        .portal-layout,
+        .portal-main,
+        .page-content {
+            display: block !important;
+            width: 100% !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        .page {
+            max-width: 100%;
+            padding: 0;
+        }
+
+        .id-card {
+            max-width: 350px;
+            margin: 0 auto;
+            box-shadow: none;
+            break-inside: avoid;
+        }
+
+        .card-header,
+        .card-body,
+        .card-footer,
+        .photo-frame,
+        .voter-number {
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="page">
+    <h1>Digital Voter ID</h1>
+    <p class="page-intro">Your personal demonstration identity card</p>
+
+    <div class="id-card">
+        <header class="card-header">
+            <div class="brand-label">AI VOTING SYSTEM</div>
+            <h2>DIGITAL VOTER CARD</h2>
+            <p>Voter Identification Details</p>
+            <span class="demo-label">DEMO ID | NOT OFFICIAL</span>
+        </header>
+
+        <div class="card-body">
+            <div class="photo-frame">
+                <img
+                    class="voter-photo"
+                    src="{{ url_for('voter_my_photo') }}"
+                    alt="Registered voter photograph"
+                >
+            </div>
+
+            <div class="details">
+                <p class="detail-label">Full Name</p>
+                <p class="detail-value">{{ voter["full_name"] }}</p>
+
+                <p class="detail-label">Voter ID Number</p>
+                <p class="detail-value">
+                    <span class="voter-number">{{ voter["voter_id"] }}</span>
+                </p>
+            </div>
+        </div>
+
+        <footer class="card-footer">
+            DEMONSTRATION PORTAL | NOT A GOVERNMENT ID
+        </footer>
+    </div>
+
+    <div class="no-print">
+        <button onclick="window.print()">PRINT VOTER ID</button>
+        <a class="back-link" href="{{ url_for('voter_home') }}">
+            Back to Dashboard
+        </a>
+    </div>
+</main>
+{% endblock %}

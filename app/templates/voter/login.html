@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% if request.args.get('purpose') == 'id' %}<title>Login for Voter ID | AI Voting System</title>{% else %}<title>Voter Login | AI Voting System</title>{% endif %}
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a, #164e63);
+            padding: 20px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 38px;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e0f2fe;
+            color: #0369a1;
+            border-radius: 50%;
+            font-size: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        input:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2,132,199,0.12);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 11px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #0284c7;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .back:hover {
+            color: #0369a1;
+            text-decoration: underline;
+        }
+
+        .note {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 22px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+
+        <div class="logo">🗳️</div>
+
+        {% if request.args.get('purpose') == 'id' %}<h2>Login for Voter ID</h2>{% else %}<h2>Voter Login</h2>{% endif %}
+
+        <p class="subtitle">
+            Enter your registered Voter ID
+        </p>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('voter_login', purpose='id') if request.args.get('purpose') == 'id' else url_for('voter_login') }}">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token }}"
+            >
+
+            <label for="voter_id">Voter ID</label>
+
+            <input
+                type="text"
+                id="voter_id"
+                name="voter_id"
+                placeholder="Example: VTR-1234ABCD"
+                maxlength="20"
+                required
+                autocomplete="off"
+            >
+
+            <button type="submit">
+                Continue to Face Verification
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('home') }}" class="back">
+            ← Back to Welcome Page
+        </a>
+
+        <p class="note">
+            AI-Based Face Authentication Voting System
+        </p>
+
+    </div>
+
+</body>
+</html>

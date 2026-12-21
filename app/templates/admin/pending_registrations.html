@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Registrations | Admin</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        header h2 { margin: 0; }
+        header a { color: white; text-decoration: none; }
+        .container { max-width: 1100px; margin: 35px auto; padding: 0 18px; }
+        .heading { margin-bottom: 25px; }
+        .heading p { color: #64748b; }
+        .flash {
+            padding: 14px;
+            border-radius: 9px;
+            background: #dcfce7;
+            color: #166534;
+            margin-bottom: 18px;
+        }
+        .request-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 190px 1fr;
+            gap: 25px;
+            box-shadow: 0 5px 18px rgba(15,23,42,.05);
+        }
+        .photo {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 12px;
+            background: #e2e8f0;
+        }
+        .details h3 { margin: 4px 0 15px; }
+        .details p { color: #64748b; margin: 9px 0; }
+        .actions { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+        button {
+            border: 0;
+            padding: 12px 22px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .approve { background: #15803d; }
+        .reject { background: #dc2626; }
+        .back { background: #334155; }
+        .empty {
+            background: white;
+            padding: 55px 20px;
+            text-align: center;
+            border-radius: 15px;
+            color: #64748b;
+        }
+        footer { text-align: center; padding: 25px; color: #64748b; }
+        @media(max-width: 600px) {
+            .request-card { grid-template-columns: 1fr; }
+            .photo { max-width: 220px; }
+        }
+    
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            min-width: 280px;
+            max-width: 380px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .toast.success { background: #059669; }
+        .toast.error, .toast.danger { background: #dc2626; }
+        .toast.warning { background: #d97706; }
+        .inapp-confirm-overlay[hidden] { display: none !important; }
+        .inapp-confirm-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            background: rgba(15, 23, 42, .60);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .inapp-confirm-box {
+            background: white;
+            color: #1e293b;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+        }
+        .inapp-confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+        }
+        .inapp-confirm-actions button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .inapp-confirm-cancel { background: #e2e8f0; color: #1e293b; }
+        .inapp-confirm-accept { background: #b42318; color: white; }
+        @media(max-width: 600px) {
+            .toast-container { left: 12px; right: 12px; top: 12px; }
+            .toast { min-width: 0; max-width: 100%; }
+            .inapp-confirm-actions { flex-wrap: wrap; }
+        }
+
+    /* SHARED ADMIN SIDEBAR AND TOPBAR */
+:root {
+    --sidebar: #1c2b43;
+    --border: #334763;
+    --page: #f1f5f9;
+    --text: #1e293b;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --panel: #ffffff;
+}
+
+.sidebar {
+    width: 258px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: transform .25s ease;
+
+    scrollbar-width: thin;
+
+    scrollbar-color: #475569 #10172a;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 9px 28px;
+    border-bottom: 1px solid rgba(226,232,240,.18);
+}
+
+.brand-mark {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    border-radius: 15px;
+}
+
+.brand-name {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.brand-sub {
+    color: #cbdcf5;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.nav-label {
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    padding: 27px 12px 12px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 13px;
+    margin: 3px 0;
+    color: #aab8ce;
+    text-decoration: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.nav-link:hover { background: rgba(255,255,255,.08); color: white; }
+.nav-link.active { background: #29476d; color: white; }
+
+.nav-icon {
+    width: 20px;
+    display: inline-flex;
+    justify-content: center;
+}
+
+.ui-icon {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.system-note {
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    padding: 13px;
+    border-radius: 11px;
+    color: #047857;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+}
+
+.logout-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #fecdd3;
+    border-radius: 10px;
+    background: #fff1f2;
+    color: #be123c;
+    padding: 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.main { margin-left: 258px; min-height: 100vh; }
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    height: 92px;
+    min-height: 92px;
+    padding: 0 30px;
+    background: #1c2b43;
+    border-bottom: 1px solid #334763;
+    box-shadow: 0 5px 18px rgba(15,23,42,.16);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.topbar-left h1 { color: white; font-size: 25px; margin: 0; }
+.breadcrumb { color: #a9c7ff; font-size: 13px; margin-top: 6px; }
+
+.mobile-toggle {
+    display: none;
+    color: white;
+    background: transparent;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    width: 37px;
+    height: 37px;
+    cursor: pointer;
+}
+
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 9px 17px 9px 10px;
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 15px;
+    background: rgba(255,255,255,.09);
+}
+
+.avatar {
+    width: 49px;
+    height: 49px;
+    flex: 0 0 49px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg,#3b82f6,#8b5cf6);
+    color: white;
+    font-size: 20px;
+    font-weight: 850;
+}
+
+.profile-name { color: white; font-size: 14px; font-weight: 800; }
+.profile-role { margin-top: 2px; color: #d5deec; font-size: 11px; }
+.profile-date { margin-top: 4px; color: #a9c7ff; font-size: 11px; font-weight: 700; }
+
+.content {
+    padding: 28px 30px;
+    max-width: 1250px;
+    margin: auto;
+}
+
+.container {
+    width: auto;
+    max-width: 1250px;
+    margin: 0 auto;
+}
+
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    background: rgba(0,0,0,.6);
+}
+
+@media (min-width:721px) and (max-width:950px) {
+    .sidebar { width: 225px; }
+    .main { margin-left: 225px; }
+    .topbar { padding: 0 22px; }
+    .content { padding-left: 22px; padding-right: 22px; }
+}
+
+@media (max-width:760px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .overlay.show { display: block; }
+    .main { margin-left: 0; }
+    .mobile-toggle { display: block; }
+    .topbar { height: 82px; min-height: 82px; padding: 0 13px; gap: 8px; }
+    .topbar-left h1 { font-size: 19px; }
+    .breadcrumb { font-size: 11px; }
+    .admin-profile { padding: 6px 9px; gap: 8px; }
+    .avatar { width: 39px; height: 39px; flex-basis: 39px; }
+    .profile-name { font-size: 11px; max-width: 105px; overflow: hidden; text-overflow: ellipsis; }
+    .profile-role, .profile-date { font-size: 9px; }
+    .content { padding: 20px 13px; }
+}
+
+@media (max-width:520px) {
+    .admin-profile { padding: 5px 7px; gap: 6px; }
+    .avatar { width: 34px; height: 34px; flex-basis: 34px; }
+}
+
+
+/* IN-APP PERMANENT DELETE CONFIRMATION */
+.inapp-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, .58);
+}
+.inapp-confirm-overlay[hidden] { display: none; }
+.inapp-confirm-box {
+    width: 100%;
+    max-width: 430px;
+    padding: 25px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+.inapp-confirm-box h2 {
+    margin: 0 0 12px;
+    color: #991b1b;
+    font-size: 21px;
+}
+.inapp-confirm-box p {
+    margin: 0 0 22px;
+    color: #475569;
+    line-height: 1.6;
+}
+.inapp-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.inapp-confirm-actions button {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.inapp-confirm-cancel { background: #e2e8f0; color: #1e293b; }
+.inapp-confirm-delete { background: #b42318; color: #fff; }
+
+
+/* VOTER MANAGEMENT - COMPACT CANDIDATE-STYLE CARDS */
+.card {
+    padding: 17px 19px;
+    border-radius: 13px;
+    margin-bottom: 15px;
+}
+
+.card-heading {
+    font-size: 17px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+}
+
+.recent-list {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+}
+
+.recent-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    background: linear-gradient(135deg, #f8fbff, #eef5ff);
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+}
+
+.recent-number {
+    flex: 0 0 auto;
+    color: #2563eb;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.recent-item img,
+.recent-item .recent-placeholder {
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+}
+
+.recent-info {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.recent-info strong,
+.recent-info small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#all-voters-section .table-top,
+#archived-voters-section .table-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+#all-voters-section .card-heading,
+#archived-voters-section .card-heading {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+#all-voters-section .voter-search-form,
+#archived-voters-section .archive-search-form {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1 1 auto;
+    min-width: 180px;
+    margin: 0;
+}
+
+#all-voters-section .voter-search-input-wrap,
+#archived-voters-section .voter-search-input-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 100px;
+    max-width: none;
+}
+
+#all-voters-section .voter-search-input-wrap input,
+#archived-voters-section .voter-search-input-wrap input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+}
+
+#all-voters-section .voter-search-input-wrap input:focus,
+#archived-voters-section .voter-search-input-wrap input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+}
+
+#all-voters-section .table-top .total-count {
+    display: none;
+}
+
+#all-voters-section .table-top label,
+#archived-voters-section .table-top label {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+#all-voters-section .table-top select,
+#archived-voters-section .table-top select {
+    height: 36px;
+    padding: 0 9px;
+    margin-left: 4px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #fff;
+}
+
+#all-voters-section .table-wrapper,
+#archived-voters-section .table-wrapper {
+    max-height: 180px;
+    overflow: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+/* ALL REGISTERED VOTERS - NORMAL SCROLLBAR */
+#all-voters-section .table-wrapper {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+#all-voters-section .table-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#all-voters-section .table-wrapper::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 8px;
+}
+
+#all-voters-section .table-wrapper::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 8px;
+}
+
+#all-voters-section .table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+
+#all-voters-section thead th,
+#archived-voters-section thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+#all-voters-section table,
+#archived-voters-section table {
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    #all-voters-section .table-top,
+    #archived-voters-section .table-top {
+        flex-wrap: wrap;
+    }
+
+    #all-voters-section .voter-search-form,
+    #archived-voters-section .archive-search-form {
+        flex-basis: 100%;
+        order: 3;
+    }
+}
+
+@media (max-width: 600px) {
+    .recent-list {
+        flex-direction: column;
+    }
+
+    .recent-item {
+        width: 100%;
+    }
+
+    #all-voters-section .table-top,
+    #archived-voters-section .table-top {
+        align-items: stretch;
+    }
+
+    #all-voters-section .voter-search-form,
+    #archived-voters-section .archive-search-form {
+        flex-wrap: wrap;
+    }
+
+    #all-voters-section .voter-search-input-wrap,
+    #archived-voters-section .voter-search-input-wrap {
+        flex-basis: 100%;
+    }
+}
+
+
+/* ARCHIVED VOTERS - FIXED ROW VIEWPORT */
+#archived-voters-section .table-wrapper {
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: auto;
+}
+\n
+/* Recent voter profile links */
+.recent-profile-link {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.recent-profile-link:hover {
+    background: #eef5ff;
+    transform: translateY(-2px);
+}
+
+.recent-profile-link:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+\n
+/* Remove underline from recent voter profile links */
+.recent-profile-link,
+.recent-profile-link:hover,
+.recent-profile-link:focus,
+.recent-profile-link:active,
+.recent-profile-link .recent-info,
+.recent-profile-link .recent-info strong,
+.recent-profile-link .recent-info small {
+    text-decoration: none !important;
+}
+
+
+/* Force remove all link underlines in Recent Registered Voters */
+#all-voters-section ~ section .recent-list a.recent-profile-link,
+.recent-list a.recent-profile-link,
+.recent-list a.recent-profile-link *,
+.recent-list a.recent-profile-link:link,
+.recent-list a.recent-profile-link:visited,
+.recent-list a.recent-profile-link:hover,
+.recent-list a.recent-profile-link:active,
+.recent-list a.recent-profile-link:focus {
+    text-decoration-line: none !important;
+    text-decoration: none !important;
+    text-decoration-color: transparent !important;
+    border-bottom: 0 !important;
+    box-shadow: none;
+}
+
+
+/* Main page dark right-side scrollbar */
+html {
+    overflow-y: scroll;
+    scrollbar-width: auto;
+    scrollbar-color: #475569 #10172a;
+}
+html::-webkit-scrollbar {
+    width: 10px;
+}
+html::-webkit-scrollbar-track {
+    background: #10172a;
+}
+html::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 10px;
+}
+html::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+
+/* ARCHIVED VOTERS - FORCE NORMAL SCROLLBAR COLOR */
+#archived-voters-section .table-wrapper {
+    scrollbar-width: thin !important;
+    scrollbar-color: #cbd5e1 #f1f5f9 !important;
+}
+
+#archived-voters-section .table-wrapper::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+}
+
+#archived-voters-section .table-wrapper::-webkit-scrollbar-track {
+    background: #f1f5f9 !important;
+}
+
+#archived-voters-section .table-wrapper::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+    border-radius: 8px !important;
+}
+
+#archived-voters-section .table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8 !important;
+}
+
+
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+            <img class="brand-mark"
+                 src="{{ url_for('static', filename='images/brand-logo.svg') }}"
+                 alt="AI Voting System logo">
+            <div>
+                <div class="brand-name">AI VOTING SYSTEM</div>
+                <div class="brand-sub">ADMIN CONTROL CENTER</div>
+            </div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+    <a class="nav-link" href="{{ url_for('admin.dashboard') }}"><span class="nav-icon"><svg class="ui-icon"><use href="#icon-grid"/></svg></span> Dashboard</a>
+    <a class="nav-link" href="{{ url_for('voters.voter_list') }}"><span class="nav-icon"><svg class="ui-icon"><use href="#icon-users"/></svg></span> Voter Management</a>
+    <a class="nav-link" href="{{ url_for('candidates.candidate_list') }}"><span class="nav-icon"><svg class="ui-icon"><use href="#icon-user"/></svg></span> Candidate Management</a>
+    <a class="nav-link" href="{{ url_for('elections.election_list') }}"><span class="nav-icon"><svg class="ui-icon"><use href="#icon-calendar"/></svg></span> Election Management</a>
+
+    <div class="nav-label">MONITORING</div>
+    <a class="nav-link" href="{{ url_for('admin.results') }}"><span class="nav-icon"><svg class="ui-icon"><use href="#icon-chart"/></svg></span> Election Results</a>
+    <a class="nav-link active" href="{{ url_for('admin.pending_registrations') }}"><span class="nav-icon"><svg class="ui-icon"><use href="#icon-clipboard"/></svg></span> Registration Requests</a>
+    <a class="nav-link" href="{{ url_for('admin.profile_update_requests') }}"><span class="nav-icon"><svg class="ui-icon"><use href="#icon-clipboard"/></svg></span> User Update Profile Requests</a>
+
+    <div class="sidebar-bottom">
+        <div class="system-note">
+            <strong><svg class="ui-icon"><use href="#icon-shield"/></svg> System workspace</strong><br>
+            Educational demonstration environment.
+        </div>
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ session.get('admin_logout_csrf', '') }}">
+            <button type="submit" class="logout-btn"><svg class="ui-icon"><use href="#icon-logout"/></svg> Sign out securely</button>
+        </form>
+    </div>
+</aside>
+<div class="main">
+
+<header class="topbar">
+    <div class="topbar-left">
+        <div>
+            <h1>Voter Registration Requests</h1>
+            <div class="breadcrumb">Admin Portal / Monitoring / Registration Requests</div>
+        </div>
+    </div>
+    {% with admin_display_name=current_user.username, admin_date_id='admin-current-date' %}
+    {% include "admin/_admin_details.html" %}
+    {% endwith %}
+</header>
+
+<main class="container content">
+    <div class="heading">
+        <h1>Pending Registrations</h1>
+        <p>Review each submitted request before approving or rejecting it.</p>
+    </div>
+
+    <div class="toast-container" id="toastContainer">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="toast {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    {% if registrations %}
+        {% for item in registrations %}
+            <section class="request-card">
+                <img
+                    class="photo"
+                    src="{{ url_for('admin.registration_request_photo', request_id=item['id']) }}"
+                    alt="Registration photo"
+                >
+                <div class="details">
+                    <h3>{{ item['full_name'] }}</h3>
+                    <p><strong>Request ID:</strong> {{ item['id'] }}</p>
+                    <p><strong>Submitted:</strong> {{ item['submitted_at'] }}</p>
+                    <p><strong>Status:</strong> Pending Admin Review</p>
+
+                    <div class="actions">
+                        <form method="POST"
+                              action="{{ url_for('admin.approve_registration', request_id=item['id']) }}"
+                              data-inapp-confirm data-confirm-message="Approve this registration request?">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="approve" type="submit">Approve</button>
+                        </form>
+
+                        <form method="POST"
+                              action="{{ url_for('admin.reject_registration', request_id=item['id']) }}"
+                              data-inapp-confirm data-confirm-message="Reject this registration request?">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="reject" type="submit">Reject</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        {% endfor %}
+    {% else %}
+        <div class="empty">
+            <h2>No Pending Requests</h2>
+            <p>There are currently no registration requests waiting for review.</p>
+        </div>
+    {% endif %}
+</main>
+
+<footer>AI Voting System | Registration Review</footer>
+
+<div class="inapp-confirm-overlay" id="reviewConfirmModal" hidden aria-hidden="true">
+    <div class="inapp-confirm-box" role="dialog" aria-modal="true"
+         aria-labelledby="reviewConfirmTitle">
+        <h2 id="reviewConfirmTitle">Confirm Action</h2>
+        <p id="reviewConfirmMessage">Are you sure?</p>
+        <div class="inapp-confirm-actions">
+            <button type="button" class="inapp-confirm-cancel" id="cancelReviewConfirm">Cancel</button>
+            <button type="button" class="inapp-confirm-accept" id="acceptReviewConfirm">Continue</button>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    const modal = document.getElementById("reviewConfirmModal");
+    if (!modal) return;
+
+    const message = document.getElementById("reviewConfirmMessage");
+    const title = document.getElementById("reviewConfirmTitle");
+    const cancel = document.getElementById("cancelReviewConfirm");
+    const accept = document.getElementById("acceptReviewConfirm");
+    let pendingForm = null;
+    let allowSubmit = false;
+
+    function closeModal() {
+        modal.hidden = true;
+        modal.setAttribute("aria-hidden", "true");
+        pendingForm = null;
+    }
+
+    document.querySelectorAll("form[data-inapp-confirm]").forEach(function(form) {
+        form.addEventListener("submit", function(event) {
+            if (allowSubmit) {
+                allowSubmit = false;
+                return;
+            }
+            event.preventDefault();
+            pendingForm = form;
+            const text = form.dataset.confirmMessage || "Are you sure?";
+            message.textContent = text;
+            title.textContent = text.startsWith("Reject") ? "Confirm Rejection" : "Confirm Approval";
+            accept.textContent = text.startsWith("Reject") ? "Reject" : "Approve";
+            modal.hidden = false;
+            modal.setAttribute("aria-hidden", "false");
+            cancel.focus();
+        });
+    });
+
+    cancel.addEventListener("click", closeModal);
+    accept.addEventListener("click", function() {
+        if (!pendingForm) return;
+        const form = pendingForm;
+        closeModal();
+        allowSubmit = true;
+        form.requestSubmit();
+    });
+
+    modal.addEventListener("click", function(event) {
+        if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && !modal.hidden) closeModal();
+    });
+})();
+
+document.querySelectorAll(".toast").forEach(function(toast) {
+    setTimeout(function() { toast.style.display = "none"; }, 3000);
+});
+</script>
+
+</div>
+
+<style id="registration-shared-layout">
+html { overflow-y: scroll; }
+.main { margin-left: 258px; min-height: 100vh; }
+.container.content {
+    width: auto;
+    max-width: 1250px;
+    margin: 0 auto;
+}
+@media (min-width:721px) and (max-width:950px) {
+    .sidebar { width:225px; }
+    .main { margin-left:225px; }
+}
+@media (max-width:760px) {
+    .sidebar { transform:translateX(-100%); }
+    .main { margin-left:0; }
+    .container.content { padding:20px 13px; }
+}
+</style>
+
+
+<style id="registration-topbar-overflow-fix">
+/* Registration Requests: prevent heading/profile overlap */
+.topbar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) max-content !important;
+    align-items: center !important;
+    column-gap: 20px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 76px !important;
+    min-height: 76px !important;
+    padding: 0 30px !important;
+}
+
+.topbar-left,
+.topbar-left > div {
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
+.topbar-left h1 {
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    font-size: clamp(18px, 2vw, 25px) !important;
+    line-height: 1.2 !important;
+}
+
+.topbar .breadcrumb {
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+}
+
+.topbar .admin-profile {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    justify-self: end !important;
+}
+
+.topbar .admin-profile .profile-details {
+    min-width: 0 !important;
+    max-width: 105px !important;
+}
+
+.topbar .admin-profile .profile-date {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+}
+
+@media (max-width: 1050px) {
+    .topbar {
+        grid-template-columns: minmax(0, 1fr) !important;
+        justify-items: stretch !important;
+        height: auto !important;
+        min-height: 76px !important;
+        row-gap: 10px !important;
+        padding: 12px 20px !important;
+    }
+
+    .topbar .admin-profile {
+        justify-self: start !important;
+    }
+}
+
+@media (max-width: 760px) {
+    .topbar {
+        min-height: 68px !important;
+        padding: 10px 13px !important;
+        row-gap: 8px !important;
+    }
+
+    .topbar-left h1 {
+        font-size: 19px !important;
+    }
+
+    .topbar .breadcrumb {
+        font-size: 11px !important;
+    }
+}
+</style>
+
+</body>
+</html>

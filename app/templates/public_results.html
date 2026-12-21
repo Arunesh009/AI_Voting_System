@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Published Election Results | AI Voting System</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #172554, #1d4ed8);
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .brand { font-size: 21px; font-weight: bold; }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .intro { text-align: center; margin-bottom: 30px; }
+        .intro h1 { color: #172554; margin-bottom: 10px; }
+        .intro p { color: #64748b; line-height: 1.6; }
+
+        .election-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.07);
+        }
+
+        .election-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 15px;
+        }
+
+        .election-heading h2 { margin: 0; color: #1e3a8a; }
+
+        .published-label {
+            background: #dcfce7;
+            color: #166534;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .description { color: #64748b; line-height: 1.6; }
+
+        .total-box {
+            background: #eff6ff;
+            padding: 17px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .total-box strong {
+            color: #1d4ed8;
+            font-size: 25px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .result-panel {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            min-width: 0;
+        }
+
+        .result-panel h3 { margin-top: 0; color: #1e3a8a; }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+
+        th, td {
+            padding: 11px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-wrap: anywhere;
+        }
+
+        th { background: #f8fafc; color: #475569; font-size: 13px; }
+
+        .outcome {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 9px;
+            font-weight: bold;
+        }
+
+        .winner { background: #dcfce7; color: #166534; }
+        .tie { background: #fef3c7; color: #92400e; }
+        .no-votes { background: #f1f5f9; color: #475569; }
+
+        .empty-state {
+            background: white;
+            text-align: center;
+            padding: 45px 20px;
+            border-radius: 14px;
+            color: #64748b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .result-grid { grid-template-columns: 1fr; }
+            .election-card { padding: 17px; }
+            .navbar { padding: 18px 5%; }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="brand">AI VOTING SYSTEM</div>
+        <a class="nav-link" href="/">Home</a>
+    </nav>
+
+    <main class="container">
+        <section class="intro">
+            <h1>Published Election Results</h1>
+            <p>
+                View the final results of elections officially published
+                by the system administrator.
+            </p>
+        </section>
+
+        {% if published_results %}
+            {% for result in published_results %}
+                <section class="election-card">
+                    <div class="election-heading">
+                        <h2>{{ result.election.election_name }}</h2>
+                        <span class="published-label">Published</span>
+                    </div>
+
+                    {% if result.election.description %}
+                        <p class="description">
+                            {{ result.election.description }}
+                        </p>
+                    {% endif %}
+
+                    <div class="total-box">
+                        Total Votes
+                        <strong>{{ result.total_votes }}</strong>
+                    </div>
+
+                    <div class="result-grid">
+                        <div class="result-panel">
+                            <h3>Candidate-wise Votes</h3>
+                            {% if result.candidates %}
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Candidate</th>
+                                            <th>Party</th>
+                                            <th>Votes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for candidate in result.candidates %}
+                                            <tr>
+                                                <td>{{ candidate.candidate_name }}</td>
+                                                <td>{{ candidate.party_name }}</td>
+                                                <td>{{ candidate.vote_count }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            {% else %}
+                                <p>No candidates found.</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="result-panel">
+                            <h3>Party-wise Votes</h3>
+                            {% if result.party_totals %}
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Party</th>
+                                            <th>Total Votes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for party in result.party_totals %}
+                                            <tr>
+                                                <td>{{ party.party_name }}</td>
+                                                <td>{{ party.vote_count }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            {% else %}
+                                <p>No party totals available.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if result.total_votes == 0 %}
+                        <div class="outcome no-votes">
+                            No votes were recorded in this election.
+                        </div>
+                    {% elif result.is_tie %}
+                        <div class="outcome tie">
+                            Result: Tie between the leading candidates.
+                        </div>
+                    {% else %}
+                        <div class="outcome winner">
+                            Final Winner: {{ result.winner }}
+                        </div>
+                    {% endif %}
+                </section>
+            {% endfor %}
+        {% else %}
+            <section class="empty-state">
+                <h2>No Published Results Yet</h2>
+                <p>
+                    Final election results will appear here
+                    after they are published by the administrator.
+                </p>
+            </section>
+        {% endif %}
+    </main>
+
+    <footer>
+        AI Voting System | Educational Demonstration Project
+    </footer>
+</body>
+</html>

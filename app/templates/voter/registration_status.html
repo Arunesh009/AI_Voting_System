@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registration Status | AI Voting System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fc;color:#172554;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#101d49,#2455a4);color:white;padding:19px 6%;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:19px;font-weight:800}
+header a{color:white;text-decoration:none;font-weight:700}
+main{width:min(650px,92%);margin:38px auto 55px}
+.card{background:white;border:1px solid #e5eaf4;border-radius:18px;padding:27px;box-shadow:0 12px 35px #1e3a8a12}
+h1{font-size:26px;margin:0 0 9px}
+.subtitle{color:#64748b;line-height:1.6;margin:0 0 23px}
+label{display:block;font-weight:700;margin-bottom:8px}
+input{width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;outline:none}
+input:focus{border-color:#2563eb;box-shadow:0 0 0 3px #2563eb18}
+button{margin-top:13px;width:100%;border:0;border-radius:10px;padding:13px;background:#2455d6;color:white;font-size:15px;font-weight:700;cursor:pointer}
+.error{margin-top:16px;padding:12px;border-radius:9px;background:#fff1f2;color:#be123c;font-size:14px;line-height:1.5}
+.result{margin-top:24px;border-top:1px solid #e8edf5;padding-top:22px}
+.result-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.result-head h2{font-size:18px;margin:0}
+.ref{font-size:13px;color:#64748b;overflow-wrap:anywhere}
+.status{display:inline-block;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:800;background:#fff7ed;color:#c2410c}
+.status.approved{background:#dcfce7;color:#166534}
+.status.rejected{background:#fee2e2;color:#b91c1c}
+.timeline{margin-top:25px}
+.step{position:relative;padding:0 0 25px 39px;min-height:65px}
+.step:last-child{padding-bottom:0}
+.step:before{content:"";position:absolute;left:12px;top:25px;bottom:-1px;width:2px;background:#dbe3ef}
+.step:last-child:before{display:none}
+.dot{position:absolute;left:3px;top:2px;width:20px;height:20px;border-radius:50%;border:3px solid #cbd5e1;background:white}
+.step.done .dot{background:#16a34a;border-color:#16a34a}
+.step.active .dot{border-color:#2563eb;background:#dbeafe}
+.step h3{font-size:15px;margin:0 0 5px}
+.step p{font-size:13px;color:#64748b;margin:0;line-height:1.5}
+.step.done h3{color:#166534}
+.step.active h3{color:#1d4ed8}
+.notice{font-size:12px;color:#64748b;margin-top:22px;line-height:1.6}
+footer{text-align:center;color:#64748b;font-size:12px;padding:18px}
+@media(max-width:520px){header{padding:16px 5%}.brand{font-size:16px}main{margin:22px auto 35px}.card{padding:21px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">AI Voting System</div>
+  <a href="{{ url_for('home') }}">Home</a>
+</header>
+<main>
+<section class="card">
+  <h1>Registration Status</h1>
+  <p class="subtitle">Enter the reference number received after submitting your public registration request.</p>
+
+  <form method="POST">
+    <label for="reference_number">Registration Reference Number</label>
+    <input id="reference_number" name="reference_number"
+           value="{{ reference_number }}" placeholder="REG-XXXXXXXXXXXXXXXXXXXXXXXX"
+           maxlength="28" required autocomplete="off">
+    <button type="submit">Check Registration Status</button>
+  </form>
+
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+
+  {% if registration %}
+  {% set final = registration.status in ['approved', 'rejected'] %}
+  <div class="result">
+    <div class="result-head">
+      <h2>Registration Timeline</h2>
+      <span class="status {{ registration.status }}">
+        {% if registration.status == 'approved' %}APPROVED
+        {% elif registration.status == 'rejected' %}REJECTED
+        {% else %}PENDING{% endif %}
+      </span>
+    </div>
+    <p class="ref">Reference: {{ reference_number }}</p>
+
+    <div class="timeline">
+      <div class="step done">
+        <span class="dot"></span>
+        <h3>Registration Submitted</h3>
+        <p>Your registration request was received.</p>
+        <p>{{ registration.submitted_at or 'Date unavailable' }}</p>
+      </div>
+
+      <div class="step {% if final %}done{% else %}active{% endif %}">
+        <span class="dot"></span>
+        <h3>Pending for Admin Checking</h3>
+        <p>{% if final %}Admin checking has been completed.{% else %}Your request is waiting for Admin review.{% endif %}</p>
+      </div>
+
+      <div class="step {% if final %}done{% endif %}">
+        <span class="dot"></span>
+        <h3>
+          {% if registration.status == 'approved' %}Registration Approved
+          {% elif registration.status == 'rejected' %}Registration Rejected
+          {% else %}Final Decision Pending{% endif %}
+        </h3>
+        <p>
+          {% if final %}Review completed.
+          {% else %}The final decision will appear here after Admin review.{% endif %}
+        </p>
+        {% if registration.reviewed_at %}
+        <p>{{ registration.reviewed_at }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <p class="notice">This is an educational demo project. This public page displays registration status only. It does not display private voter information.</p>
+</section>
+</main>
+<footer>AI-Based Face Authentication Voting System ? Educational Demo Project</footer>
+</body>
+</html>

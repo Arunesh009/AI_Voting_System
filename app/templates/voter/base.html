@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Voter Portal | AI Voting System{% endblock %}</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f3f7fc;
+            color: #172b4d;
+        }
+
+        .portal-layout {
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .sidebar {
+            width: 255px;
+            flex-shrink: 0;
+            background: #101c3d;
+            color: white;
+            min-height: 100vh;
+            padding: 25px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            padding: 5px 12px 28px;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+        }
+
+        .brand span {
+            color: #42e8c5;
+        }
+
+        .sidebar-label {
+            color: #91a3c2;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 25px 12px 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-links a,
+        .logout-button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 12px 13px;
+            border: 0;
+            border-radius: 9px;
+            color: #c7d4e5;
+            background: transparent;
+            text-decoration: none;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .nav-links a:hover,
+        .logout-button:hover {
+            color: white;
+            background: rgba(255,255,255,.09);
+        }
+
+        .nav-links a.active {
+            color: #42e8c5;
+            background: rgba(66,232,197,.13);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,.12);
+        }
+
+        .logout-button {
+            color: #ffb7b7;
+        }
+
+        .portal-main {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .topbar {
+            min-height: 82px;
+            padding: 14px 30px;
+            background: white;
+            border-bottom: 1px solid #e5ebf3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 3px 12px rgba(20,38,77,.035);
+        }
+
+        .topbar-left {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .topbar-subtitle {
+            color: #8290a5;
+            font-size: 11px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .voter-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 12px 5px 6px;
+            background: #f5f8fc;
+            border: 1px solid #e8edf4;
+            border-radius: 30px;
+        }
+
+        .voter-avatar {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #42e8c5;
+            background: #e0faf4;
+        }
+
+        .voter-name {
+            color: #14264d;
+            font-size: 13px;
+            font-weight: 700;
+            max-width: 170px;
+            overflow-wrap: anywhere;
+        }
+
+        .voter-role {
+            color: #8290a5;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .sidebar-description {
+            color: #8295b3;
+            font-size: 11px;
+            line-height: 1.6;
+            padding: 0 12px;
+            margin-top: -18px;
+            margin-bottom: 8px;
+        }
+
+        .nav-links a {
+            position: relative;
+        }
+
+        .nav-links a.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 9px;
+            bottom: 9px;
+            width: 3px;
+            border-radius: 5px;
+            background: #42e8c5;
+        }
+
+        .page-content {
+            padding: 0 32px 32px;
+            max-width: 1450px;
+            margin: auto;
+            min-height: calc(100vh - 155px);
+        }
+
+        .topbar-title {
+            color: #14264d;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .portal-badge {
+            background: #e0faf4;
+            color: #087e70;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+
+
+        .portal-footer {
+            padding: 18px;
+            text-align: center;
+            color: #718096;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 760px) {
+            .portal-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                padding: 15px;
+            }
+
+            .brand {
+                padding: 5px 5px 14px;
+            }
+
+            .sidebar-label {
+                padding: 15px 5px 9px;
+            }
+
+            .nav-links {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            .nav-links a,
+            .logout-button {
+                padding: 10px 8px;
+                font-size: 11px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 12px;
+                padding-top: 10px;
+            }
+
+            .topbar {
+                min-height: 65px;
+                padding: 12px 16px;
+                flex-wrap: wrap;
+            }
+
+            .topbar-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .voter-avatar {
+                width: 36px;
+                height: 36px;
+            }
+
+            .page-content {
+                padding: 18px 14px;
+            }
+        }
+    
+        /* PREMIUM VOTER PORTAL HEADER */
+
+        .topbar {
+            position: relative;
+            min-height: 88px;
+            padding: 15px 30px;
+            background: linear-gradient(110deg, #101d38, #193653 65%, #164b59);
+            border-bottom: 0;
+            box-shadow: 0 7px 20px rgba(13, 29, 54, .18);
+        }
+
+        .topbar::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #d9a441, #f4d58b, #087e8b);
+        }
+
+        .topbar-title {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 850;
+            letter-spacing: .3px;
+        }
+
+        .topbar-subtitle {
+            color: #c5d4e5;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .25px;
+        }
+
+        .portal-badge {
+            background: linear-gradient(135deg, #f7dfa2, #d7a743);
+            color: #172b49;
+            padding: 9px 15px;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1.1px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.16);
+        }
+
+        .voter-profile {
+            gap: 11px;
+            padding: 6px 13px 6px 7px;
+            border: 1px solid rgba(255,255,255,.20);
+            border-radius: 12px;
+            background: rgba(255,255,255,.09);
+        }
+
+        .voter-avatar {
+            border: 2px solid #e3bd69;
+            box-shadow: 0 3px 10px rgba(0,0,0,.25);
+        }
+
+        .voter-name {
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .voter-role {
+            color: #a9e9df;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        @media(max-width: 600px) {
+            .topbar {
+                padding: 13px 15px;
+            }
+
+            .topbar-title {
+                font-size: 18px;
+            }
+
+            .portal-badge {
+                padding: 7px 10px;
+                font-size: 9px;
+            }
+        }
+
+    
+/* PREMIUM VOTER PORTAL FOOTER */
+.portal-footer {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: auto;
+    padding: 20px 16px;
+    text-align: center;
+    color: #d5e1ef;
+    background: linear-gradient(110deg, #101d38, #193653 65%, #164b59);
+    border-top: 3px solid #e5b653;
+    font-size: 11px;
+    line-height: 1.9;
+    box-shadow: 0 -4px 14px rgba(16, 32, 58, .08);
+}
+
+.portal-footer br:last-of-type + * {
+    color: #f2cc78;
+}
+
+@media(max-width: 760px) {
+    .portal-footer {
+        padding: 17px 12px;
+        font-size: 10px;
+    }
+}
+
+
+/* FULL-WIDTH FOOTER BELOW SIDEBAR AND CONTENT */
+.portal-layout {
+    min-height: 100vh;
+}
+
+.portal-footer {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 20px 16px;
+    text-align: center;
+    color: #d5e1ef;
+    background: linear-gradient(110deg, #101d38, #193653 65%, #164b59);
+    border-top: 3px solid #e5b653;
+    font-size: 11px;
+    line-height: 1.9;
+    box-shadow: 0 -4px 14px rgba(16, 32, 58, .08);
+}
+
+@media(max-width: 760px) {
+    .portal-footer {
+        padding: 17px 12px;
+        font-size: 10px;
+    }
+}
+
+</style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+<div class="portal-layout">
+
+    <aside class="sidebar">
+        <div class="brand">AI <span>VOTING</span> SYSTEM</div>
+
+        <div class="sidebar-label">PERSONAL PORTAL</div>
+        <div class="sidebar-description">Your secure voter account and election space.</div>
+
+        <nav class="nav-links">
+            <a href="{{ url_for('voter_home') }}"
+               class="{% if active_page == 'dashboard' %}active{% endif %}">
+                <span class="nav-icon">&#9632;</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('voter_running_elections') }}"
+               class="{% if active_page == 'running' %}active{% endif %}">
+                <span class="nav-icon">&#128203;</span> Running Elections
+            </a>
+
+            <a href="{{ url_for('voter_participated_elections') }}"
+               class="{% if active_page == 'participated' %}active{% endif %}">
+                <span class="nav-icon">&#10003;</span> Participated Elections
+            </a>
+
+            <a href="{{ url_for('print_voter_id') }}"
+               class="{% if active_page == 'voter_id' %}active{% endif %}">
+                <span class="nav-icon">&#127915;</span> My Voter ID
+            </a>
+
+            <a href="{{ url_for('voter_update_profile') }}"
+               class="{% if active_page == 'profile' %}active{% endif %}">
+                <span class="nav-icon">&#128100;</span> Update Profile
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="POST" action="{{ url_for('voter_logout') }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ voter_logout_csrf }}">
+                <button type="submit" class="logout-button">
+                    <span class="nav-icon">&#10140;</span> Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="portal-main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-title">
+                    {% block page_heading %}Voter Dashboard{% endblock %}
+                </div>
+                <div class="topbar-subtitle">Welcome to your personal voter space</div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="portal-badge">VOTER PORTAL</div>
+
+                <div class="voter-profile">
+                    <img class="voter-avatar"
+                         src="{{ url_for('voter_my_photo') }}"
+                         alt="Voter profile photo">
+                    <div>
+                        <div class="voter-name">{{ voter_header_name or "Verified Voter" }}</div>
+                        <div class="voter-role">Verified Account</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="page-content">
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+
+</div>
+
+<footer class="portal-footer">
+            AI Voting System | Demonstration Portal<br>
+            Digital Voter ID is not an official government identity document.<br>
+            &copy; Arunesh. All Rights Reserved.
+        </footer>
+</body>
+</html>

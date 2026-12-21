@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | AI Voting System</title>
+
+    <style>
+        :root {
+            --bg: #f3f6fb;
+            --sidebar: #1c2b43;
+            --panel: #ffffff;
+            --panel-light: #f8faff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+            --blue: #2563eb;
+            --purple: #7c3aed;
+            --green: #059669;
+            --orange: #ea580c;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        button, a { font: inherit; }
+
+        .layout { min-height: 100vh; }
+
+        .sidebar {
+            width: 258px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 20;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 25px 17px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #475569 #10172a;
+            transition: transform .25s ease;
+        }
+
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #10172a;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 9px 28px;
+    border-bottom: 1px solid rgba(226,232,240,.18);
+}
+
+        .brand-mark {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    border-radius: 15px;
+}
+
+        .brand-name {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+}
+        .brand-sub {
+    color: #cbdcf5;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+        .nav-label {
+            color: #64748b;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 27px 12px 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 13px;
+            margin: 3px 0;
+            color: #aab8ce;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link:hover {
+            color: white;
+            background: rgba(96,165,250,.09);
+        }
+
+        .nav-link.active {
+            color: white;
+            background: linear-gradient(100deg,rgba(59,130,246,.23),rgba(124,58,237,.15));
+            border: 1px solid rgba(96,165,250,.19);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .system-note {
+            background: #ecfdf5;
+            border: 1px solid #bbf7d0;
+            padding: 13px;
+            border-radius: 11px;
+            color: #047857;
+            font-size: 11px;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .main {
+            margin-left: 258px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 76px;
+            padding: 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,.94);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(15px);
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 13px; }
+        .topbar h1 { font-size: 17px; margin: 0; font-weight: 700; }
+        .breadcrumb { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--panel);
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 800;
+            background: linear-gradient(135deg,#2563eb,#8b5cf6);
+        }
+
+        .profile-name { font-size: 12px; font-weight: 700; }
+        .profile-role { color: var(--muted); font-size: 10px; margin-top: 3px; }
+
+        .content {
+            max-width: 1500px;
+            margin: auto;
+            padding: 34px 35px 25px;
+        }
+
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            padding: 29px 31px;
+            border: 1px solid rgba(96,165,250,.17);
+            border-radius: 18px;
+            background: linear-gradient(110deg, #e8f1ff, #f0edff 65%, #f8f5ff);
+            margin-bottom: 29px;
+        }
+
+        .welcome:after {
+            content: "";
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            right: 55px;
+            top: -130px;
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 50%;
+            box-shadow: 0 0 0 28px rgba(255,255,255,.018),
+                        0 0 0 58px rgba(255,255,255,.014);
+        }
+
+        .welcome-tag {
+            color: #2563eb;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        .welcome h2 { font-size: 26px; margin: 12px 0 8px; }
+        .welcome p { color: #475569; font-size: 13px; margin: 0; line-height: 1.7; }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 29px 0 16px;
+        }
+
+        .section-heading h3 { font-size: 15px; margin: 0; }
+        .section-heading p { color: var(--muted); font-size: 11px; margin: 5px 0 0; }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 17px;
+        }
+
+        .overview-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 20px;
+            transition: transform .2s,border-color .2s;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(96,165,250,.35);
+        }
+
+        .overview-top { display: flex; justify-content: space-between; align-items: center; }
+
+        .overview-icon {
+            width: 41px;
+            height: 41px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .icon-blue { background: rgba(59,130,246,.15); color: var(--blue); }
+        .icon-purple { background: rgba(139,92,246,.15); color: var(--purple); }
+        .icon-green { background: rgba(16,185,129,.14); color: var(--green); }
+        .icon-orange { background: rgba(249,115,22,.14); color: var(--orange); }
+
+        .overview-label { color: var(--muted); font-size: 12px; margin-top: 16px; }
+        .overview-value { font-size: 27px; font-weight: 800; margin-top: 5px; }
+        .overview-foot { color: #64748b; font-size: 10px; margin-top: 6px; }
+
+        .management-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 17px;
+        }
+
+        .management-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 21px;
+            display: flex;
+            flex-direction: column;
+            min-height: 205px;
+            transition: .22s ease;
+        }
+
+        .management-card:hover {
+            transform: translateY(-4px);
+            background: var(--panel-light);
+            border-color: rgba(96,165,250,.32);
+            box-shadow: 0 12px 28px rgba(0,0,0,.16);
+        }
+
+        .management-card h4 { font-size: 14px; margin: 16px 0 8px; }
+        .management-card p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+            margin: 0 0 18px;
+            flex: 1;
+        }
+
+        .card-action {
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            color: #1d4ed8;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .card-action:hover { background: rgba(59,130,246,.23); color: white; }
+
+        .pending-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(251,146,60,.1);
+            color: #fdba74;
+            border: 1px solid rgba(251,146,60,.18);
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .logout-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #fecdd3;
+            border-radius: 10px;
+            background: #fff1f2;
+            color: #be123c;
+            padding: 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .logout-btn:hover { background: #e11d48; color: white; }
+
+
+        .ui-icon {
+            width: 19px;
+            height: 19px;
+            display: inline-block;
+            flex: 0 0 auto;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vertical-align: middle;
+        }
+
+        .nav-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .overview-icon .ui-icon {
+            width: 21px;
+            height: 21px;
+        }
+
+        .card-action .ui-icon {
+            width: 15px;
+            height: 15px;
+        }
+
+        .logout-btn .ui-icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            display: inline-block;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 9px rgba(52,211,153,.7);
+        }
+
+        .mobile-toggle .ui-icon {
+            width: 19px;
+            height: 19px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 10px;
+            padding: 28px 10px 12px;
+        }
+
+        .mobile-toggle {
+            display: none;
+            background: var(--panel);
+            color: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 37px;
+            height: 37px;
+            cursor: pointer;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 15;
+            background: rgba(0,0,0,.6);
+        }
+
+        @media(max-width:1100px) {
+            .overview-grid, .management-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        }
+
+        @media(max-width:720px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .overlay.show { display: block; }
+            .main { margin-left: 0; }
+            .mobile-toggle { display: block; }
+            .topbar { padding: 0 17px; height: 68px; }
+            .content { padding: 22px 17px; }
+            .welcome { padding: 23px 20px; }
+            .welcome h2 { font-size: 21px; }
+            .overview-grid, .management-grid { grid-template-columns: 1fr; }
+            .profile-name { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+        }
+
+        @media(min-width:721px) and (max-width:950px) {
+            .sidebar { width: 225px; }
+            .main { margin-left: 225px; }
+            .content { padding-left: 22px; padding-right: 22px; }
+            .topbar { padding: 0 22px; }
+        }
+    
+        /* SOFT PREMIUM CARD REDESIGN */
+        .overview-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .overview-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 190px;
+            padding: 23px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,.85);
+            box-shadow: 0 8px 24px rgba(30,64,175,.07);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .overview-card:nth-child(1) {
+            background: linear-gradient(135deg,#fff7ed 0%,#ffedd5 55%,#fed7aa 100%);
+            border-color: #fed7aa;
+        }
+
+        .overview-card:nth-child(2) {
+            background: linear-gradient(135deg,#eff6ff 0%,#dbeafe 58%,#bfdbfe 100%);
+            border-color: #bfdbfe;
+        }
+
+        .overview-card:nth-child(3) {
+            background: linear-gradient(135deg,#faf5ff 0%,#f3e8ff 58%,#e9d5ff 100%);
+            border-color: #e9d5ff;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 32px rgba(30,64,175,.13);
+        }
+
+        .overview-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            font-size: 22px;
+            box-shadow: 0 5px 13px rgba(30,64,175,.09);
+        }
+
+        .overview-label {
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 18px;
+        }
+
+        .overview-value {
+            color: #0f172a;
+            font-size: 32px;
+            font-weight: 850;
+            margin-top: 5px;
+        }
+
+        .overview-foot {
+            color: #475569;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .management-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .management-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 225px;
+            padding: 20px 17px;
+            border-radius: 19px;
+            border: 1px solid rgba(255,255,255,.9);
+            box-shadow: 0 7px 20px rgba(30,64,175,.075);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .management-card:nth-child(1) {
+            background: linear-gradient(145deg,#eff6ff,#dbeafe);
+            border-color: #bfdbfe;
+        }
+
+        .management-card:nth-child(2) {
+            background: linear-gradient(145deg,#faf5ff,#ede9fe);
+            border-color: #ddd6fe;
+        }
+
+        .management-card:nth-child(3) {
+            background: linear-gradient(145deg,#ecfdf5,#d1fae5);
+            border-color: #a7f3d0;
+        }
+
+        .management-card:nth-child(4) {
+            background: linear-gradient(145deg,#fff7ed,#ffedd5);
+            border-color: #fed7aa;
+        }
+
+        .management-card:nth-child(5) {
+            background: linear-gradient(145deg,#f5f3ff,#ede9fe);
+            border-color: #ddd6fe;
+        }
+
+        .management-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 30px rgba(30,64,175,.14);
+        }
+
+        .management-card .overview-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+        }
+
+        .management-card h4 {
+            color: #172554;
+            font-size: 14px;
+            line-height: 1.45;
+            margin: 15px 0 8px;
+        }
+
+        .management-card p {
+            color: #475569;
+            font-size: 11px;
+            line-height: 1.65;
+        }
+
+        .management-card .card-action {
+            border-radius: 22px;
+            padding: 8px 11px;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .management-card:nth-child(1) .card-action {
+            background: #dbeafe;
+            border-color: #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        .management-card:nth-child(2) .card-action {
+            background: #ede9fe;
+            border-color: #ddd6fe;
+            color: #6d28d9;
+        }
+
+        .management-card:nth-child(3) .card-action {
+            background: #d1fae5;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+
+        .management-card:nth-child(4) .card-action {
+            background: #ffedd5;
+            border-color: #fed7aa;
+            color: #c2410c;
+        }
+
+        .management-card:nth-child(5) .card-action {
+            background: #ede9fe;
+            border-color: #ddd6fe;
+            color: #6d28d9;
+        }
+
+        .management-card .card-action:hover {
+            filter: brightness(.96);
+            color: #0f172a;
+        }
+
+        .overview-card:first-child .pending-pill {
+            background: #ffedd5;
+            border-color: #fed7aa;
+            color: #c2410c;
+        }
+
+        @media (max-width: 1150px) {
+            .management-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 760px) {
+            .overview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .management-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .overview-grid,
+            .management-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* END SOFT PREMIUM CARD REDESIGN */
+
+    
+
+
+    
+        /* FINAL COMPACT ADMIN HEADER */
+.topbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    height: 92px;
+    min-height: 92px;
+    padding: 0 30px;
+    background: #1c2b43;
+    border-bottom: 1px solid #334763;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .16);
+}
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+.topbar-left h1 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: 800;
+}
+.topbar .breadcrumb {
+    margin-top: 5px;
+    color: #c1cde0;
+    font-size: 13px;
+}
+.topbar .mobile-toggle {
+    color: #ffffff;
+}
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 9px 17px 9px 10px;
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 15px;
+    background: rgba(255,255,255,.09);
+    box-shadow: 0 4px 12px rgba(0,0,0,.10);
+}
+.admin-profile .avatar {
+    width: 49px;
+    height: 49px;
+    flex: 0 0 49px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg,#3b82f6,#8b5cf6);
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 850;
+}
+.profile-details {
+    min-width: 0;
+}
+.admin-profile .profile-name {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+.admin-profile .profile-role {
+    margin-top: 2px;
+    color: #d5deec;
+    font-size: 11px;
+    line-height: 1.3;
+}
+.admin-profile .profile-date {
+    margin-top: 4px;
+    color: #a9c7ff;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.header-date {
+    display: none;
+}
+
+/* COMPACT OVERVIEW AND FIRST-SCREEN LAYOUT */
+.content {
+    padding: 19px 28px 18px;
+}
+.section-heading {
+    margin: 17px 0 10px;
+}
+.overview-grid {
+    gap: 13px;
+}
+.overview-card {
+    min-height: 0;
+    padding: 14px 16px;
+    border-radius: 16px;
+}
+.overview-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    font-size: 19px;
+}
+.overview-label {
+    margin-top: 10px;
+    font-size: 12px;
+}
+.overview-value {
+    margin-top: 3px;
+    font-size: 25px;
+}
+.overview-foot {
+    margin-top: 4px;
+    font-size: 10px;
+}
+.overview-action {
+    margin-top: 9px;
+    padding: 7px 10px;
+    font-size: 11px;
+}
+.management-grid {
+    gap: 12px;
+}
+.management-card {
+    padding: 14px;
+    border-radius: 15px;
+}
+.management-card .overview-icon {
+    width: 39px;
+    height: 39px;
+}
+.management-card h4 {
+    margin: 10px 0 5px;
+    font-size: 13px;
+}
+.management-card p {
+    font-size: 10px;
+    line-height: 1.4;
+}
+.management-card .card-action {
+    margin-top: 9px;
+    font-size: 11px;
+}
+@media (max-width: 760px) {
+    .topbar {
+        height: 82px;
+        min-height: 82px;
+        padding: 0 13px;
+        gap: 8px;
+    }
+    .topbar-left h1 {
+        font-size: 19px;
+    }
+    .topbar .breadcrumb {
+        font-size: 11px;
+    }
+    .admin-profile {
+        padding: 6px 9px;
+        gap: 8px;
+    }
+    .admin-profile .avatar {
+        width: 39px;
+        height: 39px;
+        flex-basis: 39px;
+    }
+    .admin-profile .profile-name {
+        font-size: 11px;
+        max-width: 105px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .admin-profile .profile-role,
+    .admin-profile .profile-date {
+        font-size: 9px;
+    }
+    .content {
+        padding: 15px 13px;
+    }
+}
+@media (max-width: 520px) {
+    .admin-profile .avatar {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+    .admin-profile {
+        padding: 5px 7px;
+        gap: 6px;
+    }
+}
+/* END FINAL COMPACT ADMIN HEADER */
+
+/* EXTRA COMPACT OVERVIEW + MANAGEMENT CARDS */
+.overview-grid {
+    gap: 10px;
+}
+.overview-card {
+    min-height: 0;
+    padding: 10px 13px;
+    border-radius: 13px;
+}
+.overview-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    font-size: 16px;
+}
+.overview-label {
+    margin-top: 7px;
+    font-size: 11px;
+}
+.overview-value {
+    margin-top: 2px;
+    font-size: 22px;
+}
+.overview-foot {
+    margin-top: 3px;
+    font-size: 9px;
+}
+.overview-action {
+    margin-top: 7px;
+    padding: 6px 9px;
+    font-size: 10px;
+    border-radius: 8px;
+}
+.management-grid {
+    gap: 9px;
+}
+.management-card {
+    padding: 10px 12px;
+    border-radius: 13px;
+}
+.management-card .overview-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 16px;
+}
+.management-card h4 {
+    margin: 7px 0 4px;
+    font-size: 12px;
+}
+.management-card p {
+    margin: 0;
+    font-size: 9px;
+    line-height: 1.35;
+}
+.management-card .card-action {
+    margin-top: 7px;
+    font-size: 10px;
+}
+.section-heading {
+    margin-top: 13px;
+    margin-bottom: 8px;
+}
+/* END EXTRA COMPACT OVERVIEW + MANAGEMENT CARDS */
+
+
+    
+/* PROFESSIONAL ADMIN DASHBOARD THEME */
+
+.content {
+    background: #f8fafc;
+    color: #0f172a;
+    min-height: calc(100vh - 92px);
+}
+
+.section-heading {
+    margin: 17px 0 12px;
+}
+
+.section-heading h3 {
+    color: #0f172a;
+    font-size: 20px;
+    font-weight: 850;
+    letter-spacing: -.45px;
+}
+
+.section-heading p {
+    color: #475569;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* Compact snapshot panels */
+.dashboard-snapshot {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0 0 22px;
+}
+
+.snapshot-item {
+    min-width: 0;
+    min-height: 82px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 16px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid #64748b;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #0f172a;
+    box-shadow: 0 3px 9px rgba(15,23,42,.055);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.snapshot-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 20px rgba(15,23,42,.10);
+}
+
+.snapshot-pending { border-left-color: #d97706; }
+.snapshot-voters { border-left-color: #2563eb; }
+.snapshot-elections { border-left-color: #0f766e; }
+
+.snapshot-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.snapshot-pending .snapshot-icon {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.snapshot-elections .snapshot-icon {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+.snapshot-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.snapshot-label {
+    color: #475569;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.snapshot-copy strong {
+    color: #0f172a;
+    font-size: 19px;
+    font-weight: 850;
+}
+
+.snapshot-link {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #1e40af;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* High contrast white management cards */
+.management-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.management-card,
+.management-card:nth-child(1),
+.management-card:nth-child(2),
+.management-card:nth-child(3),
+.management-card:nth-child(4),
+.management-card:nth-child(5) {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 215px;
+    height: auto;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-top: 5px solid #64748b !important;
+    border-radius: 13px;
+    box-shadow: 0 4px 12px rgba(15,23,42,.065);
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+
+.management-card:nth-child(1) { border-top-color: #2563eb !important; }
+.management-card:nth-child(2) { border-top-color: #7c3aed !important; }
+.management-card:nth-child(3) { border-top-color: #0f766e !important; }
+.management-card:nth-child(4) { border-top-color: #d97706 !important; }
+.management-card:nth-child(5) { border-top-color: #475569 !important; }
+
+.management-card:hover {
+    transform: translateY(-4px);
+    border-color: #94a3b8 !important;
+    box-shadow: 0 13px 26px rgba(15,23,42,.12);
+}
+
+/* Strong, clearly visible icon tiles */
+.management-card:nth-child(1) .overview-icon {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+}
+.management-card:nth-child(2) .overview-icon {
+    background: #ede9fe !important;
+    color: #6d28d9 !important;
+}
+.management-card:nth-child(3) .overview-icon {
+    background: #ccfbf1 !important;
+    color: #0f766e !important;
+}
+.management-card:nth-child(4) .overview-icon {
+    background: #ffedd5 !important;
+    color: #c2410c !important;
+}
+.management-card:nth-child(5) .overview-icon {
+    background: #e2e8f0 !important;
+    color: #334155 !important;
+}
+
+.management-card .overview-icon {
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    flex: 0 0 46px;
+    border-radius: 12px;
+    font-size: 20px;
+    box-shadow: none;
+}
+
+.management-card h4 {
+    color: #0f172a !important;
+    margin: 13px 0 8px;
+    font-size: 15px;
+    line-height: 1.35;
+    font-weight: 850;
+    letter-spacing: -.3px;
+}
+
+.management-card p {
+    color: #475569 !important;
+    margin: 0 0 15px;
+    font-size: 12px;
+    line-height: 1.55;
+    flex: 1;
+}
+
+.management-card .card-action {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 9px 12px;
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    border-radius: 8px;
+    color: #1d4ed8 !important;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.management-card .card-action:hover {
+    background: #dbeafe !important;
+    border-color: #60a5fa !important;
+}
+
+@media (max-width: 1150px) {
+    .management-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .dashboard-snapshot {
+        grid-template-columns: 1fr;
+    }
+
+    .management-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .management-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* REFINED MANAGEMENT CARD TYPOGRAPHY + UNIFIED BORDER */
+
+.management-card,
+.management-card:nth-child(1),
+.management-card:nth-child(2),
+.management-card:nth-child(3),
+.management-card:nth-child(4),
+.management-card:nth-child(5) {
+    border: 1px solid #cbd5e1 !important;
+    border-top: 4px solid #315b86 !important;
+    border-radius: 13px;
+}
+
+.management-card h4 {
+    color: #243b53 !important;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: 0.1px;
+    line-height: 1.45;
+    margin: 13px 0 8px;
+}
+
+.management-card p {
+    color: #526579 !important;
+}
+
+.management-card:hover {
+    border-color: #94a3b8 !important;
+    border-top-color: #315b86 !important;
+}
+
+/* END REFINED MANAGEMENT CARD TYPOGRAPHY + UNIFIED BORDER */
+
+/* END PROFESSIONAL ADMIN DASHBOARD THEME */
+
+
+/* MATCH OVERVIEW CARDS WITH MANAGEMENT CARD BORDERS */
+.overview-card,
+.overview-card:nth-child(1),
+.overview-card:nth-child(2),
+.overview-card:nth-child(3) {
+    border: 1px solid #cbd5e1 !important;
+    border-top: 4px solid #315b86 !important;
+    border-radius: 13px;
+    box-shadow: 0 5px 16px rgba(31, 55, 80, 0.07);
+}
+
+.overview-card:hover {
+    border-color: #94a3b8 !important;
+    border-top-color: #315b86 !important;
+    box-shadow: 0 9px 22px rgba(31, 55, 80, 0.11);
+}
+/* END MATCH OVERVIEW CARD BORDERS */
+
+
+
+/* UNIFIED CLEAN PROFESSIONAL DASHBOARD CARDS */
+.main,
+.content {
+    background: #f3f6fa !important;
+}
+
+/* Top snapshot cards */
+.dashboard-snapshot .snapshot-item {
+    box-sizing: border-box;
+    background: #ffffff !important;
+    border: 1.5px solid #315b86 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 3px 12px rgba(31, 55, 80, 0.055) !important;
+    color: #243b53 !important;
+    text-decoration: none !important;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    cursor: pointer;
+}
+
+.dashboard-snapshot .snapshot-item:hover {
+    transform: translateY(-3px);
+    border-color: #1d4ed8 !important;
+    box-shadow: 0 9px 20px rgba(31, 55, 80, 0.11) !important;
+}
+
+.snapshot-copy .snapshot-label {
+    color: #526579 !important;
+    font-weight: 550 !important;
+}
+
+.snapshot-copy strong {
+    color: #172f4b !important;
+    font-weight: 700 !important;
+}
+
+.snapshot-link {
+    color: #315b86 !important;
+    font-weight: 650 !important;
+}
+
+/* Five management cards */
+.management-card,
+.management-card:nth-child(1),
+.management-card:nth-child(2),
+.management-card:nth-child(3),
+.management-card:nth-child(4),
+.management-card:nth-child(5) {
+    box-sizing: border-box;
+    background: #ffffff !important;
+    border: 1.5px solid #315b86 !important;
+    border-top: 1.5px solid #315b86 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 3px 12px rgba(31, 55, 80, 0.055) !important;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.management-card:hover {
+    transform: translateY(-3px);
+    border-color: #1d4ed8 !important;
+    border-top-color: #1d4ed8 !important;
+    box-shadow: 0 9px 20px rgba(31, 55, 80, 0.11) !important;
+}
+
+.management-card h4 {
+    color: #243b53 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    line-height: 1.45 !important;
+}
+
+.management-card p {
+    color: #526579 !important;
+}
+
+.management-card .card-action {
+    color: #315b86 !important;
+    font-weight: 650 !important;
+    text-decoration: none !important;
+}
+
+/* Keyboard focus */
+.dashboard-snapshot .snapshot-item:focus-visible,
+.management-card:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+/* END UNIFIED CLEAN PROFESSIONAL DASHBOARD CARDS */
+
+
+/* COMMON ADMIN SIDEBAR AND TOPBAR - ALL PAGES */
+
+@media (min-width: 769px) {
+    .sidebar {
+        width: 258px !important;
+        min-width: 258px !important;
+        max-width: 258px !important;
+    }
+
+    .main {
+        margin-left: 258px !important;
+    }
+}
+
+.topbar {
+    height: 76px !important;
+    min-height: 76px !important;
+    box-sizing: border-box !important;
+    padding: 0 22px !important;
+}
+
+.topbar-left {
+    gap: 13px !important;
+}
+
+.admin-profile {
+    padding: 5px 7px !important;
+    gap: 6px !important;
+}
+
+@media (max-width: 768px) {
+    .topbar {
+        height: 68px !important;
+        min-height: 68px !important;
+        padding: 0 13px !important;
+    }
+}
+
+
+/* COMMON ADMIN DETAILS DESIGN - ALL PAGES */
+
+.admin-profile {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 7px !important;
+    box-sizing: border-box !important;
+}
+
+.admin-profile .avatar {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex: 0 0 34px !important;
+    border-radius: 14px !important;
+    font-size: 20px !important;
+    font-weight: 850 !important;
+}
+
+.admin-profile .profile-name {
+    font-size: 11px !important;
+    max-width: 105px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+.admin-profile .profile-role {
+    font-size: 11px !important;
+}
+
+.admin-profile .profile-date {
+    font-size: 9px !important;
+}
+
+
+/* FINAL ADMIN DETAILS SIZE AND VISIBILITY FIX */
+
+.admin-profile {
+    min-height: 46px !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+}
+
+.admin-profile .avatar {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex: 0 0 34px !important;
+}
+
+.admin-profile .profile-details {
+    display: block !important;
+    min-width: 0 !important;
+}
+
+.admin-profile .profile-name {
+    display: block !important;
+    line-height: 1.35 !important;
+}
+
+.admin-profile .profile-role {
+    display: block !important;
+    margin-top: 2px !important;
+    line-height: 1.3 !important;
+}
+
+.admin-profile .profile-date {
+    display: block !important;
+    margin-top: 4px !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+}
+
+
+/* Main page dark right-side scrollbar */
+html {
+    overflow-y: scroll;
+    scrollbar-width: auto;
+    scrollbar-color: #475569 #10172a;
+}
+html::-webkit-scrollbar {
+    width: 10px;
+}
+html::-webkit-scrollbar-track {
+    background: #10172a;
+}
+html::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 10px;
+}
+html::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+</style>
+</head>
+
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="icon-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+  <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/></symbol>
+  <symbol id="icon-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-1.5-1.5h-3A1.5 1.5 0 0 0 9 4.5ZM9 11h6M9 15h6"/></symbol>
+  <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></symbol>
+</svg>
+
+<div class="layout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <img class="brand-mark"
+                 src="{{ url_for('static', filename='images/brand-logo.svg') }}"
+                 alt="AI Voting System logo">
+            <div>
+                <div class="brand-name">AI VOTING SYSTEM</div>
+                <div class="brand-sub">ADMIN CONTROL CENTER</div>
+            </div>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-link active" href="{{ url_for('admin.dashboard') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-grid"/></svg></span> Dashboard
+        </a>
+        <a class="nav-link" href="{{ url_for('voters.voter_list') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-users"/></svg></span> Voter Management
+        </a>
+        <a class="nav-link" href="{{ url_for('candidates.candidate_list') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-user"/></svg></span> Candidate Management
+        </a>
+        <a class="nav-link" href="{{ url_for('elections.election_list') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-calendar"/></svg></span> Election Management
+        </a>
+
+        <div class="nav-label">MONITORING</div>
+
+        <a class="nav-link" href="{{ url_for('admin.results') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-chart"/></svg></span> Election Results
+        </a>
+        <a class="nav-link" href="{{ url_for('admin.pending_registrations') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-clipboard"/></svg></span> Registration Requests
+        </a>
+        <a class="nav-link" href="{{ url_for('admin.profile_update_requests') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-clipboard"/></svg></span> User Update Profile Requests
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="system-note">
+                <strong><svg class="ui-icon"><use href="#icon-shield"/></svg> System workspace</strong><br>
+                Educational demonstration environment.
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ session.get('admin_logout_csrf', '') }}">
+                <button type="submit" class="logout-btn">
+                    <svg class="ui-icon"><use href="#icon-logout"/></svg> Sign out securely
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Open menu"><svg class="ui-icon"><use href="#icon-menu"/></svg></button>
+                <div>
+                    <h1>Dashboard</h1>
+                    <div class="breadcrumb">Admin Portal / Overview</div>
+                </div>
+            </div>
+
+            {% with admin_display_name=username, admin_date_id='admin-current-date' %}
+{% include "admin/_admin_details.html" %}
+{% endwith %}
+        </header>
+
+        <section class="content">
+
+            <div class="dashboard-snapshot">
+                <a class="snapshot-item snapshot-pending"
+                   href="{{ url_for('admin.pending_registrations') }}">
+                    <span class="snapshot-icon"><svg class="ui-icon"><use href="#icon-clock"/></svg></span>
+                    <span class="snapshot-copy">
+                        <span class="snapshot-label">Pending Registrations</span>
+                        <strong>{{ pending_count }}</strong>
+                    </span>
+                    <span class="snapshot-link">Review</span>
+                </a>
+
+                <a class="snapshot-item snapshot-voters"
+                   href="{{ url_for('voters.voter_list') }}">
+                    <span class="snapshot-icon"><svg class="ui-icon"><use href="#icon-users"/></svg></span>
+                    <span class="snapshot-copy">
+                        <span class="snapshot-label">Voter Management</span>
+                        <strong>Manage</strong>
+                    </span>
+                    <span class="snapshot-link">Open</span>
+                </a>
+
+                <a class="snapshot-item snapshot-elections"
+                   href="{{ url_for('elections.election_list') }}">
+                    <span class="snapshot-icon"><svg class="ui-icon"><use href="#icon-settings"/></svg></span>
+                    <span class="snapshot-copy">
+                        <span class="snapshot-label">Election Control</span>
+                        <strong>Manage</strong>
+                    </span>
+                    <span class="snapshot-link">Open</span>
+                </a>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h3>System Management</h3>
+                    <p>Quick access to administration modules</p>
+                </div>
+            </div>
+
+            <div class="management-grid">
+                <article class="management-card">
+                    <span class="overview-icon icon-blue"><svg class="ui-icon"><use href="#icon-users"/></svg></span>
+                    <h4>Voter Management</h4>
+                    <p>Register new voters, review existing records and manage voter information.</p>
+                    <a class="card-action" href="{{ url_for('voters.voter_list') }}">Manage Voters </a>
+                </article>
+
+                <article class="management-card">
+                    <span class="overview-icon icon-purple"><svg class="ui-icon"><use href="#icon-settings"/></svg></span>
+                    <h4>Candidate Management</h4>
+                    <p>Add candidates, update their details and manage the candidate registry.</p>
+                    <a class="card-action" href="{{ url_for('candidates.candidate_list') }}">Manage Candidates </a>
+                </article>
+
+                <article class="management-card">
+                    <span class="overview-icon icon-green"><svg class="ui-icon"><use href="#icon-calendar"/></svg></span>
+                    <h4>Election Management</h4>
+                    <p>Create elections, select candidates and control election status.</p>
+                    <a class="card-action" href="{{ url_for('elections.election_list') }}">Manage Elections </a>
+                </article>
+
+                <article class="management-card">
+                    <span class="overview-icon icon-orange"><svg class="ui-icon"><use href="#icon-clock"/></svg></span>
+                    <h4>Election Results</h4>
+                    <p>View election results and manage public result publishing.</p>
+                    <a class="card-action" href="{{ url_for('admin.results') }}">View Results </a>
+                </article>
+
+                <article class="management-card">
+                    <span class="overview-icon icon-purple"><svg class="ui-icon"><use href="#icon-settings"/></svg></span>
+                    <h4>Voter Registration Requests</h4>
+                    <p>Review public registration applications and manage approval decisions.</p>
+                    <a class="card-action" href="{{ url_for('admin.pending_registrations') }}">Review Requests ({{ pending_count }}) </a>
+                </article>
+
+                <article class="management-card">
+                    <span class="overview-icon icon-blue"><svg class="ui-icon"><use href="#icon-clipboard"/></svg></span>
+                    <h4>User Update Profile Requests</h4>
+                    <p>Review voter profile changes, complete initial checking and make final decisions.</p>
+                    <a class="card-action" href="{{ url_for('admin.profile_update_requests') }}">Review Update Requests</a>
+                </article>
+            </div>
+
+            <footer class="footer">
+                AI Voting System | Admin Control Center | Educational Demo
+            </footer>
+        </section>
+    </main>
+</div>
+
+<script>
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+
+    function toggleSidebar() {
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("show");
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+    }
+
+    const dateElement = document.getElementById("admin-current-date");
+    if (dateElement) {
+        dateElement.textContent = new Intl.DateTimeFormat(undefined, {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        }).format(new Date());
+    }
+
+</script>
+
+<script>
+/* WHOLE DASHBOARD CARDS CLICKABLE */
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".overview-card, .management-card").forEach(function (card) {
+        const link = card.querySelector("a.overview-action, a.card-action");
+        if (!link) return;
+
+        card.setAttribute("role", "link");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", link.textContent.trim());
+
+        card.addEventListener("click", function (event) {
+            if (event.target.closest("a, button, input, select, textarea")) return;
+            window.location.href = link.href;
+        });
+
+        card.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                window.location.href = link.href;
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>
+
+

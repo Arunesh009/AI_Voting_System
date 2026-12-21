@@ -1,0 +1,384 @@
+{% extends "voter/base.html" %}
+
+{% block title %}My Voter Dashboard | AI Voting System{% endblock %}
+{% block page_heading %}My Dashboard{% endblock %}
+
+{% block content %}
+<style>
+.dashboard-welcome {
+    margin-top: 18px;
+    background: linear-gradient(110deg, #eef0fa, #e8f2f5);
+    color: #172b4d;
+    padding: 15px 22px;
+    border: 1px solid #dce4ef;
+    border-left: 4px solid #087e8b;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(20,38,77,.055);
+}
+.dashboard-welcome .eyebrow {
+    color: #087e8b;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+}
+.dashboard-welcome h1 {
+    color: #14264d;
+    font-size: clamp(19px, 2.2vw, 24px);
+    font-weight: 850;
+    margin-bottom: 3px;
+}
+.dashboard-welcome p {
+    color: #53677f;
+    font-size: 11px;
+    line-height: 1.5;
+}
+.account-strip {
+    background: white;
+    border: 1px solid #e5ebf3;
+    border-radius: 13px;
+    padding: 16px 20px;
+    margin-bottom: 27px;
+    color: #68788f;
+    font-size: 13px;
+}
+.account-strip strong { color: #14264d; }
+.dashboard-section { margin-top: 12px; }
+.dashboard-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.dashboard-section-heading h2 {
+    color: #14264d;
+    font-size: 19px;
+}
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+.dashboard-card {
+    display: block;
+    text-decoration: none;
+    background: white;
+    padding: 21px 17px;
+    border-radius: 14px;
+    border: 1px solid #e5ebf3;
+    box-shadow: 0 5px 17px rgba(20,38,77,.045);
+    transition: .2s;
+}
+.dashboard-card:hover {
+    transform: translateY(-3px);
+    border-color: #9de8d9;
+    box-shadow: 0 10px 22px rgba(20,38,77,.09);
+}
+.dashboard-card .card-icon {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+.dashboard-card h3 {
+    color: #14264d;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+.dashboard-card p {
+    color: #718096;
+    font-size: 11px;
+    line-height: 1.6;
+}
+.election-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.election-card {
+    background: white;
+    padding: 21px;
+    border-radius: 14px;
+    border: 1px solid #e5ebf3;
+    box-shadow: 0 5px 17px rgba(20,38,77,.045);
+}
+.election-card h3 {
+    color: #14264d;
+    font-size: 17px;
+    margin: 12px 0 8px;
+    overflow-wrap: anywhere;
+}
+.election-card p {
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.status {
+    display: inline-block;
+    background: #e0faf4;
+    color: #087e70;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+.count {
+    background: #eaf1fa;
+    color: #345273;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.view-button {
+    display: inline-block;
+    margin-top: 14px;
+    background: #087e8b;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+.view-button:hover { background: #101c3d; }
+.empty-card {
+    background: white;
+    padding: 27px 20px;
+    text-align: center;
+    border-radius: 14px;
+    border: 1px solid #e5ebf3;
+}
+.empty-card h3 {
+    color: #14264d;
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+.empty-card p {
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.7;
+}
+.success-banner {
+    background: #e6fbf1;
+    border: 1px solid #a7e8c5;
+    border-left: 5px solid #16a36a;
+    padding: 15px 18px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    color: #126b46;
+    font-size: 13px;
+}
+.dashboard-notice {
+    margin-top: 24px;
+    padding: 14px 17px;
+    background: #eaf4fb;
+    color: #526981;
+    border-left: 4px solid #087e8b;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+@media(max-width: 1050px) {
+    .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width: 600px) {
+    .dashboard-welcome { padding: 13px 15px; margin-top: 14px; }
+    .dashboard-grid, .election-grid { grid-template-columns: 1fr; }
+}
+
+/* WELCOME - HIGH CONTRAST PREMIUM BANNER */
+.dashboard-welcome {
+    margin-top: 20px;
+    padding: 19px 24px;
+    background: linear-gradient(115deg, #111e3b, #203f60);
+    color: #ffffff;
+    border: 1px solid #304c6b;
+    border-left: 5px solid #e5b653;
+    border-radius: 13px;
+    box-shadow: 0 9px 22px rgba(16, 32, 58, .18);
+}
+
+.dashboard-welcome .eyebrow {
+    color: #f2cc78;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.7px;
+    margin-bottom: 5px;
+}
+
+.dashboard-welcome h1 {
+    color: #ffffff;
+    font-size: clamp(20px, 2.3vw, 25px);
+    font-weight: 850;
+    margin-bottom: 4px;
+}
+
+.dashboard-welcome p {
+    color: #d5e1ef;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* QUICK ACCESS - DISTINCT WHITE PANEL */
+.dashboard-section {
+    margin-top: 18px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dce4ee;
+    border-radius: 16px;
+    box-shadow: 0 7px 22px rgba(20, 38, 77, .07);
+}
+
+.dashboard-section-heading {
+    margin-bottom: 17px;
+}
+
+.dashboard-section-heading h2 {
+    color: #14264d;
+    font-size: 19px;
+    font-weight: 850;
+    letter-spacing: .2px;
+}
+
+/* COLOURFUL ACTION CARDS */
+.dashboard-card {
+    position: relative;
+    min-height: 155px;
+    padding: 19px 16px;
+    border-radius: 13px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+
+.dashboard-card:nth-child(1) {
+    background: linear-gradient(140deg, #e8f1ff, #f5f8ff);
+    border-color: #c9dcf8;
+    border-bottom: 4px solid #3977bd;
+}
+
+.dashboard-card:nth-child(2) {
+    background: linear-gradient(140deg, #e6f6ee, #f4fbf7);
+    border-color: #c8e9d7;
+    border-bottom: 4px solid #269365;
+}
+
+.dashboard-card:nth-child(3) {
+    background: linear-gradient(140deg, #fff2dc, #fffaf0);
+    border-color: #f1dfbd;
+    border-bottom: 4px solid #d69a32;
+}
+
+.dashboard-card:nth-child(4) {
+    background: linear-gradient(140deg, #f0eaff, #faf8ff);
+    border-color: #ded1f6;
+    border-bottom: 4px solid #8260bd;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(20, 38, 77, .13);
+}
+
+.dashboard-card .card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    margin-bottom: 13px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.85);
+    box-shadow: 0 3px 9px rgba(20,38,77,.08);
+    font-size: 23px;
+}
+
+.dashboard-card:nth-child(1) h3 { color: #214f86; }
+.dashboard-card:nth-child(2) h3 { color: #176c49; }
+.dashboard-card:nth-child(3) h3 { color: #895b17; }
+.dashboard-card:nth-child(4) h3 { color: #63439c; }
+
+.dashboard-card h3 {
+    font-size: 14px;
+    font-weight: 850;
+    margin-bottom: 7px;
+}
+
+.dashboard-card p {
+    color: #53647a;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+@media(max-width: 600px) {
+    .dashboard-welcome {
+        margin-top: 15px;
+        padding: 16px;
+    }
+
+    .dashboard-section {
+        padding: 14px;
+    }
+
+    .dashboard-card {
+        min-height: 130px;
+        padding: 16px;
+    }
+}
+
+</style>
+
+<section class="dashboard-welcome">
+    <div class="eyebrow">YOUR PERSONAL VOTER SPACE</div>
+    <h1>Welcome, {{ voter.full_name }}!</h1>
+    <p>Manage your voter information, explore elections and view your participation from one place.</p>
+</section>
+
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        {% if category == "success" %}
+        <div class="success-banner">
+            <strong>Vote Submitted Successfully!</strong><br>
+            {{ message }}
+        </div>
+        {% endif %}
+    {% endfor %}
+{% endwith %}
+
+<section class="dashboard-section">
+    <div class="dashboard-section-heading">
+        <h2>Quick Access</h2>
+    </div>
+
+    <div class="dashboard-grid">
+        <a class="dashboard-card" href="{{ url_for('voter_running_elections') }}">
+            <div class="card-icon">&#128203;</div>
+            <h3>Running Elections</h3>
+            <p>Explore active elections and participating candidates.</p>
+        </a>
+
+        <a class="dashboard-card" href="{{ url_for('voter_participated_elections') }}">
+            <div class="card-icon">&#9989;</div>
+            <h3>Participated Elections</h3>
+            <p>View your election participation history.</p>
+        </a>
+
+        <a class="dashboard-card" href="{{ url_for('print_voter_id') }}">
+            <div class="card-icon">&#127915;</div>
+            <h3>My Voter ID</h3>
+            <p>View and print your digital voter ID card.</p>
+        </a>
+
+        <a class="dashboard-card" href="{{ url_for('voter_update_profile') }}">
+            <div class="card-icon">&#128100;</div>
+            <h3>Update Profile</h3>
+            <p>View your profile and update request information.</p>
+        </a>
+    </div>
+</section>
+
+{% endblock %}

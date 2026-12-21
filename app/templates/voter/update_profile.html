@@ -1,0 +1,681 @@
+{% extends "voter/base.html" %}
+{% block title %}Update Profile | Voter Portal{% endblock %}
+{% block page_heading %}Update Profile{% endblock %}
+
+{% block content %}
+<style>
+.update-wrap {
+    max-width: 920px;
+    margin: 0 auto;
+}
+.update-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.update-card {
+    background: #172747;
+    border: 1px solid #2b4263;
+    border-radius: 16px;
+    padding: 22px;
+    color: #e4edf8;
+    min-width: 0;
+}
+.update-card h2 {
+    color: #42e8c5;
+    font-size: 19px;
+    margin: 0 0 18px;
+}
+.update-label {
+    display: block;
+    color: #a9bdd6;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+.update-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #405779;
+    border-radius: 9px;
+    background: #10203a;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+.update-input:focus {
+    border-color: #42e8c5;
+}
+.current-id {
+    margin-top: 15px;
+    color: #a9bdd6;
+    font-size: 13px;
+}
+.camera-box {
+    background: #0c1729;
+    border: 1px dashed #49617f;
+    border-radius: 12px;
+    overflow: hidden;
+    min-height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.camera-stage {
+    position: relative;
+    display: none;
+    width: 100%;
+    line-height: 0;
+}
+
+.camera-stage video {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 260px;
+    object-fit: contain;
+}
+
+#faceOverlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.camera-box img {
+    width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    display: none;
+}
+
+.face-status {
+    margin-top: 10px;
+    min-height: 20px;
+    color: #a9bdd6;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.face-status.valid {
+    color: #42e8a5;
+}
+
+.face-status.invalid {
+    color: #ffbd75;
+}
+
+.camera-placeholder {
+    color: #9bb0ca;
+    padding: 25px;
+    text-align: center;
+    font-size: 14px;
+}
+.camera-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 13px;
+}
+.update-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 15px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1;
+}
+.camera-btn {
+    background: #294768;
+    color: white;
+}
+.capture-btn {
+    background: #087f68;
+    color: white;
+}
+.submit-btn {
+    width: 100%;
+    margin-top: 18px;
+    background: linear-gradient(120deg,#0d9c83,#42c9b1);
+    color: #082a29;
+    font-size: 15px;
+}
+.update-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+.update-notice {
+    margin-top: 18px;
+    padding: 13px;
+    background: #243653;
+    border-radius: 10px;
+    color: #cbd8e8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.reference-box {
+    margin-bottom: 20px;
+    padding: 17px;
+    background: #123d38;
+    border: 1px solid #278b78;
+    border-radius: 12px;
+    color: #e2fff7;
+}
+.reference-number {
+    display: block;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+    letter-spacing: .5px;
+    font-size: 16px;
+}
+.copy-btn {
+    border: 0;
+    border-radius: 7px;
+    padding: 8px 13px;
+    background: #42e8c5;
+    color: #092d29;
+    font-weight: 600;
+    cursor: pointer;
+}
+@media(max-width:700px) {
+    .update-grid { grid-template-columns: 1fr; }
+    .update-card { padding: 17px; }
+}
+
+.update-toast {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 300px;
+    max-width: min(90%, 520px);
+    padding: 16px 26px;
+    border-radius: 12px;
+    color: #fff;
+    background: #dc2626;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    z-index: 100000;
+    animation: updateToastIn 0.2s ease-out;
+}
+@keyframes updateToastIn {
+    from { opacity: 0; margin-top: -8px; }
+    to { opacity: 1; margin-top: 0; }
+}
+@media (max-width: 600px) {
+    .update-toast {
+        top: 12px;
+        min-width: 0;
+        width: calc(100% - 24px);
+        max-width: 520px;
+        padding: 14px 18px;
+        font-size: 14px;
+    }
+}
+
+</style>
+
+<div class="update-wrap">
+
+    {% if submitted_reference %}
+    <section class="reference-box">
+        <strong>Update request submitted successfully!</strong>
+        <p>Apna acknowledgement number safe rakhein. Isse aap request status track kar sakenge.</p>
+        <span class="reference-number" id="updateReference">{{ submitted_reference }}</span>
+        <button type="button" class="copy-btn" onclick="copyUpdateReference()">Copy Reference</button>
+        <span id="copyMessage" aria-live="polite"></span>
+    </section>
+    {% endif %}
+
+    <form method="POST"
+          action="{{ url_for('voter_update_profile') }}"
+          enctype="multipart/form-data"
+          id="profileUpdateForm">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="update-grid">
+
+            <section class="update-card">
+                <h2>Profile Details</h2>
+
+                <label class="update-label" for="fullName">Full Name</label>
+                <input
+                    class="update-input"
+                    type="text"
+                    id="fullName"
+                    name="full_name"
+                    maxlength="100"
+                    value="{{ voter.full_name }}"
+                    autocomplete="name"
+                    placeholder="Enter your updated name"
+                >
+
+                <div class="current-id">
+                    Voter ID: <strong>{{ voter.voter_id }}</strong>
+                </div>
+
+                <div class="update-notice">
+                    <strong>Review process</strong><br>
+                    Your request will first be checked by an administrator.
+                    Your existing approved profile will remain unchanged until final approval.
+                </div>
+            </section>
+
+            <section class="update-card">
+                <h2>New Profile Photo</h2>
+
+                <div class="camera-box">
+                    <div class="camera-stage" id="cameraStage">
+                        <video id="cameraVideo" autoplay muted playsinline></video>
+                        <canvas id="faceOverlay"></canvas>
+                    </div>
+
+                    <img id="photoPreview" alt="Captured profile photo preview">
+
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                        Camera preview will appear here after you open the camera.
+                    </div>
+                </div>
+
+                <div class="face-status" id="faceStatus" aria-live="polite">
+                    Open the camera to start face detection.
+                </div>
+
+                <input
+                    type="file"
+                    id="profilePhoto"
+                    name="profile_photo"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                >
+
+                <div class="camera-actions">
+                    <button type="button" class="update-btn camera-btn" id="openCamera">
+                        Open Camera
+                    </button>
+                    <button type="button" class="update-btn capture-btn" id="capturePhoto" disabled>
+                        Capture Photo
+                    </button>
+                </div>
+
+                <button type="button"
+                        class="update-btn camera-btn"
+                        id="retakePhoto"
+                        style="display:none;margin-top:10px;">
+                    Retake Photo
+                </button>
+
+                <div class="update-notice">
+                    Photo update is optional. Use the live camera to capture a new photo.
+                    Face detection checks image quality but does not verify liveness.
+                </div>
+            </section>
+
+        </div>
+
+        <button type="submit" class="update-btn submit-btn" id="submitRequest" disabled>
+            Submit Update Request
+        </button>
+    </form>
+</div>
+
+
+<script>
+function showUpdateToast(message) {
+    const oldToast = document.querySelector(".update-toast");
+    if (oldToast) oldToast.remove();
+
+    const toast = document.createElement("div");
+    toast.className = "update-toast";
+    toast.textContent = message;
+    toast.setAttribute("role", "alert");
+    toast.setAttribute("aria-live", "assertive");
+    document.body.appendChild(toast);
+
+    setTimeout(function () {
+        toast.remove();
+    }, 3000);
+}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        showUpdateToast({{ message|tojson }});
+    {% endfor %}
+{% endwith %}
+</script>
+
+<script>
+(() => {
+    const form = document.getElementById("profileUpdateForm");
+    const nameInput = document.getElementById("fullName");
+    const video = document.getElementById("cameraVideo");
+    const stage = document.getElementById("cameraStage");
+    const overlay = document.getElementById("faceOverlay");
+    const overlayContext = overlay.getContext("2d");
+    const preview = document.getElementById("photoPreview");
+    const placeholder = document.getElementById("cameraPlaceholder");
+    const faceStatus = document.getElementById("faceStatus");
+    const photoInput = document.getElementById("profilePhoto");
+    const openButton = document.getElementById("openCamera");
+    const captureButton = document.getElementById("capturePhoto");
+    const retakeButton = document.getElementById("retakePhoto");
+    const submitButton = document.getElementById("submitRequest");
+
+    const originalName = {{ voter.full_name|tojson }};
+    const detectionUrl = {{ url_for('voters.detect_face')|tojson }};
+    const csrfToken = {{ csrf_token|tojson }};
+
+    let cameraStream = null;
+    let captured = false;
+    let previewUrl = null;
+    let detectionTimer = null;
+    let detectionInFlight = false;
+    let latestFaceValid = false;
+
+    function updateSubmitState() {
+        const nameChanged = nameInput.value.trim() !== originalName;
+        submitButton.disabled = !(nameChanged || captured);
+    }
+
+    function setFaceStatus(message, valid = false) {
+        faceStatus.textContent = message;
+        faceStatus.classList.toggle("valid", valid);
+        faceStatus.classList.toggle("invalid", !valid);
+    }
+
+    function clearOverlay() {
+        if (overlayContext) {
+            overlayContext.clearRect(0, 0, overlay.width, overlay.height);
+        }
+    }
+
+    function stopDetection() {
+        if (detectionTimer !== null) {
+            clearTimeout(detectionTimer);
+            detectionTimer = null;
+        }
+
+        detectionInFlight = false;
+        latestFaceValid = false;
+        clearOverlay();
+    }
+
+    function stopCamera() {
+        stopDetection();
+
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+
+        video.srcObject = null;
+        captureButton.disabled = true;
+    }
+
+    function drawFaceBox(faceBox, frameWidth, frameHeight) {
+        if (!faceBox || !frameWidth || !frameHeight) {
+            clearOverlay();
+            return;
+        }
+
+        if (
+            video.videoWidth !== frameWidth ||
+            video.videoHeight !== frameHeight
+        ) {
+            clearOverlay();
+            return;
+        }
+
+        overlay.width = frameWidth;
+        overlay.height = frameHeight;
+
+        clearOverlay();
+
+        const [x, y, width, height] = faceBox;
+
+        overlayContext.strokeStyle = "#00ff75";
+        overlayContext.lineWidth = Math.max(3, frameWidth * 0.004);
+        overlayContext.shadowColor = "#00ff75";
+        overlayContext.shadowBlur = 8;
+        overlayContext.strokeRect(x, y, width, height);
+        overlayContext.shadowBlur = 0;
+    }
+
+    async function runFaceDetection() {
+        if (!cameraStream || !video.videoWidth || detectionInFlight) {
+            scheduleDetection();
+            return;
+        }
+
+        detectionInFlight = true;
+
+        try {
+            const frameCanvas = document.createElement("canvas");
+            frameCanvas.width = video.videoWidth;
+            frameCanvas.height = video.videoHeight;
+
+            frameCanvas.getContext("2d").drawImage(
+                video,
+                0,
+                0,
+                frameCanvas.width,
+                frameCanvas.height
+            );
+
+            const blob = await new Promise(resolve => {
+                frameCanvas.toBlob(resolve, "image/jpeg", 0.75);
+            });
+
+            if (!blob || !cameraStream) {
+                throw new Error("Camera frame could not be prepared.");
+            }
+
+            const formData = new FormData();
+            formData.append("frame", blob, "camera-frame.jpg");
+
+            const response = await fetch(detectionUrl, {
+                method: "POST",
+                headers: {
+                    "X-CSRF-Token": csrfToken
+                },
+                body: formData,
+                credentials: "same-origin"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Face detection request failed."
+                );
+            }
+
+            latestFaceValid = Boolean(
+                result.success &&
+                Array.isArray(result.face_box) &&
+                result.face_box.length === 4
+            );
+
+            if (latestFaceValid) {
+                drawFaceBox(
+                    result.face_box,
+                    result.frame_width,
+                    result.frame_height
+                );
+
+                setFaceStatus(
+                    "Face detected. You can capture the photo.",
+                    true
+                );
+            } else {
+                clearOverlay();
+                setFaceStatus(
+                    result.message || "Keep your face clearly visible."
+                );
+            }
+
+            captureButton.disabled = !latestFaceValid;
+        } catch (error) {
+            latestFaceValid = false;
+            clearOverlay();
+            captureButton.disabled = true;
+
+            setFaceStatus(
+                error.message || "Face detection is temporarily unavailable."
+            );
+        } finally {
+            detectionInFlight = false;
+            scheduleDetection();
+        }
+    }
+
+    function scheduleDetection() {
+        if (!cameraStream) return;
+
+        if (detectionTimer !== null) {
+            clearTimeout(detectionTimer);
+        }
+
+        detectionTimer = setTimeout(runFaceDetection, 450);
+    }
+
+    openButton.addEventListener("click", async () => {
+        try {
+            stopCamera();
+
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "user" },
+                audio: false
+            });
+
+            video.srcObject = cameraStream;
+            stage.style.display = "block";
+            preview.style.display = "none";
+            placeholder.style.display = "none";
+
+            await video.play();
+
+            setFaceStatus("Detecting face...");
+            scheduleDetection();
+        } catch (error) {
+            stopCamera();
+            stage.style.display = "none";
+            placeholder.style.display = "block";
+            placeholder.textContent =
+                "Camera could not be opened. Please allow camera permission and try again.";
+
+            setFaceStatus("Camera could not be opened.");
+        }
+    });
+
+    captureButton.addEventListener("click", () => {
+        if (
+            !cameraStream ||
+            !video.videoWidth ||
+            !latestFaceValid
+        ) {
+            setFaceStatus("Please wait until a valid face is detected.");
+            return;
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        const context = canvas.getContext("2d");
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(blob => {
+            if (!blob) {
+                showUpdateToast("Photo capture failed. Please try again.");
+                return;
+            }
+
+            const file = new File([blob], "profile-update.jpg", {
+                type: "image/jpeg"
+            });
+
+            const transfer = new DataTransfer();
+            transfer.items.add(file);
+            photoInput.files = transfer.files;
+
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = URL.createObjectURL(file);
+
+            preview.src = previewUrl;
+            preview.style.display = "block";
+            stage.style.display = "none";
+            placeholder.style.display = "none";
+
+            stopCamera();
+
+            captured = true;
+            openButton.style.display = "none";
+            captureButton.style.display = "none";
+            retakeButton.style.display = "block";
+
+            setFaceStatus("Photo captured successfully.", true);
+            updateSubmitState();
+        }, "image/jpeg", 0.92);
+    });
+
+    retakeButton.addEventListener("click", () => {
+        photoInput.value = "";
+        captured = false;
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        preview.removeAttribute("src");
+        preview.style.display = "none";
+        stage.style.display = "none";
+        placeholder.style.display = "block";
+        placeholder.textContent = "Open the camera to capture a new photo.";
+
+        clearOverlay();
+        setFaceStatus("Open the camera to start face detection.");
+
+        retakeButton.style.display = "none";
+        openButton.style.display = "block";
+        captureButton.style.display = "block";
+        captureButton.disabled = true;
+
+        updateSubmitState();
+    });
+
+    nameInput.addEventListener("input", updateSubmitState);
+
+    form.addEventListener("submit", event => {
+        if (!captured && nameInput.value.trim() === originalName) {
+            event.preventDefault();
+            showUpdateToast("Please change your name or capture a new photo.");
+        }
+    });
+
+    window.addEventListener("beforeunload", stopCamera);
+    updateSubmitState();
+})();
+
+function copyUpdateReference() {
+    const reference = document.getElementById("updateReference");
+    if (!reference) return;
+
+    navigator.clipboard.writeText(reference.textContent.trim())
+        .then(() => {
+            document.getElementById("copyMessage").textContent = " Copied!";
+        })
+        .catch(() => {
+            document.getElementById("copyMessage").textContent =
+                " Please select and copy the reference manually.";
+        });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,282 @@
+{% extends "voter/base.html" %}
+{% block title %}Running Elections | Voter Portal{% endblock %}
+{% block page_heading %}Running Elections{% endblock %}
+
+{% block content %}
+<style>
+.running-page {
+    padding: 4px 0 20px;
+}
+
+.running-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 24px 27px;
+    margin: 18px 0 24px;
+    color: white;
+    background: linear-gradient(115deg, #111e3b, #203f60);
+    border: 1px solid #304c6b;
+    border-left: 5px solid #e5b653;
+    border-radius: 15px;
+    box-shadow: 0 9px 22px rgba(16,32,58,.13);
+}
+
+.running-hero h1 {
+    margin: 0 0 8px;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.running-hero p {
+    margin: 0;
+    color: #d5e1ef;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.running-label {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: #f2cc78;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.running-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 2px 14px;
+}
+
+.running-list-heading h2 {
+    margin: 0;
+    color: #172b4d;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.running-count {
+    padding: 6px 11px;
+    color: #087e70;
+    background: #e2f8f2;
+    border: 1px solid #c5eee2;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.running-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 18px;
+}
+
+.running-election-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 205px;
+    padding: 21px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dce5ef;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(24,45,78,.055);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.running-election-card:hover {
+    transform: translateY(-4px);
+    border-color: #b9d9d7;
+    box-shadow: 0 12px 27px rgba(24,45,78,.11);
+}
+
+.running-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.running-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    color: #fff;
+    background: linear-gradient(135deg, #18365a, #087e8b);
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.running-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    color: #087e70;
+    background: #e4f8f1;
+    border: 1px solid #c8eee1;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.running-status-dot {
+    width: 7px;
+    height: 7px;
+    background: #16a779;
+    border-radius: 50%;
+}
+
+.running-election-card h3 {
+    margin: 0 0 9px;
+    color: #172b4d;
+    font-size: 18px;
+    line-height: 1.4;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.running-election-card p {
+    margin: 0 0 20px;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.running-card-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: fit-content;
+    margin-top: auto;
+    padding: 11px 17px;
+    color: #fff;
+    background: linear-gradient(110deg, #142b4d, #087e8b);
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 4px 11px rgba(8,126,139,.16);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.running-card-action:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 15px rgba(8,126,139,.25);
+}
+
+.running-empty {
+    padding: 38px 20px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #cbd7e5;
+    border-radius: 15px;
+}
+
+.running-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 14px;
+    color: #718096;
+    background: #edf2f8;
+    border-radius: 16px;
+    font-size: 23px;
+}
+
+.running-empty h3 {
+    margin: 0 0 7px;
+    color: #263b59;
+    font-size: 17px;
+}
+
+.running-empty p {
+    margin: 0;
+    color: #8492a6;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@media(max-width:600px) {
+    .running-hero {
+        padding: 20px 18px;
+        margin-top: 12px;
+    }
+
+    .running-hero h1 {
+        font-size: 21px;
+    }
+
+    .running-election-card {
+        padding: 18px;
+    }
+
+    .running-card-action {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="running-page">
+
+    <section class="running-hero">
+        <span class="running-label">VOTER PORTAL / ELECTIONS</span>
+        <h1>Running Elections</h1>
+        <p>Explore the currently active elections and view their details and candidate information.</p>
+    </section>
+
+    {% if elections %}
+        <div class="running-list-heading">
+            <h2>Available Elections</h2>
+            <span class="running-count">{{ elections|length }} Active</span>
+        </div>
+
+        <div class="running-grid">
+            {% for election in elections %}
+                <article class="running-election-card">
+                    <div class="running-card-top">
+                        <div class="running-card-icon">E</div>
+                        <span class="running-status">
+                            <span class="running-status-dot"></span>
+                            RUNNING
+                        </span>
+                    </div>
+
+                    <h3>{{ election.election_name }}</h3>
+
+                    <p>{{ election.description or "No description available for this election." }}</p>
+
+                    <a class="running-card-action"
+                       href="{{ url_for('voter_election_details', election_id=election.id) }}">
+                        View Election <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <section class="running-empty">
+            <div class="running-empty-icon">E</div>
+            <h3>No Running Elections</h3>
+            <p>There are currently no active elections available.<br>Please check again later.</p>
+        </section>
+    {% endif %}
+
+</div>
+{% endblock %}

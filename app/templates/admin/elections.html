@@ -1,0 +1,2927 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(120deg, #172554, #2563eb);
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,0.16);
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .page-title h1 {
+            margin-bottom: 7px;
+        }
+
+        .page-title p {
+            color: #64748b;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            color: #1e40af;
+        }
+
+        .create-btn {
+            background: linear-gradient(120deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(37,99,235,0.25);
+        }
+
+        .cancel-btn {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .form-panel {
+            display: none;
+            animation: appear 0.25s ease;
+        }
+
+        .form-panel.show {
+            display: block;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #2563eb;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        /* CANDIDATE SELECTION */
+
+        .candidate-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .candidate-heading h3 {
+            margin: 0;
+            color: #1e40af;
+        }
+
+        .selected-count {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            margin-top: 15px;
+        }
+
+        .candidate-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fff;
+            margin: 0;
+        }
+
+        .candidate-option:hover {
+            border-color: #93c5fd;
+            background: #f8fbff;
+        }
+
+        .candidate-option.selected {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .candidate-option input[type="checkbox"] {
+            width: 19px;
+            height: 19px;
+            margin: 2px 0 0;
+            flex-shrink: 0;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+
+        .candidate-info {
+            min-width: 0;
+        }
+
+        .candidate-name {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .candidate-party {
+            color: #64748b;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .candidate-id {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .selection-tools {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .small-btn {
+            border: none;
+            padding: 9px 13px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .no-candidates {
+            padding: 22px;
+            background: #fff7ed;
+            color: #9a3412;
+            border-radius: 9px;
+            border: 1px solid #fed7aa;
+            line-height: 1.6;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .draft {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .running {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .stopped {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-form {
+            display: inline-block;
+            margin: 3px;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 9px 13px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .start-btn {
+            background: #16a34a;
+        }
+
+        .stop-btn {
+            background: #dc2626;
+        }
+
+        .restart-btn {
+            background: #2563eb;
+        }
+
+        .no-action {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 22px;
+            left: 50%;
+            right: auto;
+            transform: translateX(-50%);
+            min-width: 300px;
+            max-width: min(90%, 520px);
+            padding: 16px 26px;
+            color: white;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 12px;
+            z-index: 1000;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+            animation: hideToast 2.5s forwards;
+        }
+
+        .success {
+            background: #16a34a;
+        }
+
+        .error {
+            background: #dc2626;
+        }
+
+        @keyframes hideToast {
+            0%, 80% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .results-note {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        @media(max-width: 650px) {
+            header {
+                padding: 18px;
+            }
+
+            header h2 {
+                font-size: 17px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .page-title {
+                align-items: flex-start;
+            }
+        }
+    
+
+        /* SHARED ADMIN LAYOUT */
+        :root {
+            --bg: #f3f6fb;
+            --sidebar: #1c2b43;
+            --panel: #ffffff;
+            --panel-light: #f8faff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+            --blue: #2563eb;
+            --purple: #7c3aed;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .layout { min-height: 100vh; }
+
+        .sidebar {
+            width: 258px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 20;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 25px 17px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: transform .25s ease;
+        
+    scrollbar-width: thin;
+
+    scrollbar-color: #475569 #10172a;
+}
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 9px 28px;
+            border-bottom: 1px solid rgba(226,232,240,.18);
+        }
+
+        .brand-mark {
+            width: 54px;
+            height: 54px;
+            object-fit: contain;
+            border-radius: 15px;
+        }
+
+        .brand-name { color: #fff; font-size: 14px; font-weight: 800; }
+        .brand-sub { color: #cbdcf5; font-size: 11px; font-weight: 700; margin-top: 5px; }
+
+        .nav-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 27px 12px 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 13px;
+            margin: 3px 0;
+            color: #aab8ce;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-link:hover { color: #fff; background: rgba(96,165,250,.09); }
+
+        .nav-link.active {
+            color: #fff;
+            background: linear-gradient(100deg,rgba(59,130,246,.23),rgba(124,58,237,.15));
+            border: 1px solid rgba(96,165,250,.19);
+        }
+
+        .nav-icon { width: 20px; display: inline-flex; align-items: center; justify-content: center; }
+
+        .ui-icon {
+            width: 19px;
+            height: 19px;
+            display: inline-block;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vertical-align: middle;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 18px;
+            border-top: 1px solid rgba(226,232,240,.18);
+        }
+
+        .system-note {
+            background: #ecfdf5;
+            border: 1px solid #bbf7d0;
+            padding: 13px;
+            border-radius: 11px;
+            color: #047857;
+            font-size: 11px;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #fecdd3;
+            border-radius: 10px;
+            background: #fff1f2;
+            color: #be123c;
+            padding: 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .logout-btn:hover { background: #e11d48; color: white; }
+
+        .main { margin-left: 258px; min-height: 100vh; }
+
+        .main > .topbar {
+            height: 76px;
+            padding: 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,.96);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(15px);
+            color: var(--text);
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 13px; }
+        .topbar h1 { font-size: 17px; margin: 0; font-weight: 700; color: var(--text); }
+        .breadcrumb { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 800;
+            background: linear-gradient(135deg,#2563eb,#8b5cf6);
+        }
+
+        .profile-name { font-size: 12px; font-weight: 700; color: var(--text); }
+        .profile-role, .profile-date { color: var(--muted); font-size: 10px; margin-top: 3px; }
+
+        .mobile-toggle {
+            display: none;
+            background: #fff;
+            color: #334155;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 37px;
+            height: 37px;
+            cursor: pointer;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 15;
+            background: rgba(0,0,0,.6);
+        }
+
+        .content {
+            max-width: 1500px;
+            margin: auto;
+            padding: 34px 35px 25px;
+        }
+
+        .content > .container {
+            max-width: none;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        @media(max-width:720px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .overlay.show { display: block; }
+            .main { margin-left: 0; }
+            .mobile-toggle { display: block; }
+            .main > .topbar { padding: 0 17px; height: 68px; }
+            .content { padding: 22px 17px; }
+            .admin-profile { padding: 5px 7px; gap: 7px; }
+            .profile-name { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+            .profile-date { display: none; }
+        }
+
+        @media(min-width:721px) and (max-width:950px) {
+            .sidebar { width: 225px; }
+            .main { margin-left: 225px; }
+            .content { padding-left: 22px; padding-right: 22px; }
+            .main > .topbar { padding: 0 22px; }
+        }
+        /* END SHARED ADMIN LAYOUT */
+
+        /* Dashboard-matched solid navy topbar */
+.election-dashboard-topbar {
+    background: #1c2b43 !important;
+    background-image: none !important;
+    border-bottom: 1px solid #334763 !important;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .16) !important;
+    color: #ffffff !important;
+}
+
+.election-dashboard-topbar h1,
+.election-dashboard-topbar h2 {
+    color: #ffffff !important;
+}
+
+.election-dashboard-topbar .breadcrumb {
+    color: #c1cde0 !important;
+}
+
+.election-dashboard-topbar .mobile-toggle {
+    color: #ffffff !important;
+}
+
+.election-dashboard-topbar .profile-name {
+    color: #ffffff !important;
+}
+
+.election-dashboard-topbar .profile-role {
+    color: #c1cde0 !important;
+}
+
+
+/* EXACT DASHBOARD TOPBAR AND PROFILE CARD MATCH */
+/* EXACT DASHBOARD TOPBAR AND PROFILE CARD MATCH */
+.election-dashboard-topbar {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 20px !important;
+    height: 92px !important;
+    min-height: 92px !important;
+    padding: 0 30px !important;
+    background: #1c2b43 !important;
+    background-image: none !important;
+    border-bottom: 1px solid #334763 !important;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .16) !important;
+    color: #ffffff !important;
+}
+
+.election-dashboard-topbar h1 {
+    color: #ffffff !important;
+}
+
+.election-dashboard-topbar .breadcrumb {
+    color: #c1cde0 !important;
+}
+
+.election-dashboard-topbar .mobile-toggle {
+    color: #ffffff !important;
+}
+
+.election-dashboard-topbar .admin-profile {
+    display: flex !important;
+    align-items: center !important;
+    gap: 13px !important;
+    padding: 9px 17px 9px 10px !important;
+    border: 1px solid rgba(255,255,255,.17) !important;
+    border-radius: 15px !important;
+    background: rgba(255,255,255,.09) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,.10) !important;
+}
+
+.election-dashboard-topbar .avatar {
+    width: 49px !important;
+    height: 49px !important;
+    flex: 0 0 49px !important;
+    display: grid !important;
+    place-items: center !important;
+    border-radius: 14px !important;
+    background: linear-gradient(135deg,#3b82f6,#8b5cf6) !important;
+    color: #ffffff !important;
+    font-size: 20px !important;
+    font-weight: 850 !important;
+}
+
+.election-dashboard-topbar .profile-details {
+    min-width: 0;
+}
+
+.election-dashboard-topbar .profile-name {
+    max-width: none !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+}
+
+.election-dashboard-topbar .profile-role {
+    display: block !important;
+    margin-top: 2px !important;
+    color: #d5deec !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+}
+
+.election-dashboard-topbar .profile-date {
+    display: block !important;
+    margin-top: 4px !important;
+    color: #a9c7ff !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+}
+
+@media (max-width: 760px) {
+    .election-dashboard-topbar {
+        height: 82px !important;
+        min-height: 82px !important;
+        padding: 0 13px !important;
+        gap: 8px !important;
+    }
+
+    .election-dashboard-topbar .topbar-left h1 {
+        font-size: 19px !important;
+    }
+
+    .election-dashboard-topbar .breadcrumb {
+        font-size: 11px !important;
+    }
+
+    .election-dashboard-topbar .admin-profile {
+        padding: 6px 9px !important;
+        gap: 8px !important;
+    }
+
+    .election-dashboard-topbar .avatar {
+        width: 39px !important;
+        height: 39px !important;
+        flex-basis: 39px !important;
+    }
+
+    .election-dashboard-topbar .profile-name {
+        max-width: 105px !important;
+        font-size: 11px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .election-dashboard-topbar .profile-role,
+    .election-dashboard-topbar .profile-date {
+        font-size: 9px !important;
+    }
+}
+
+@media (max-width: 520px) {
+    .election-dashboard-topbar .avatar {
+        width: 34px !important;
+        height: 34px !important;
+        flex-basis: 34px !important;
+    }
+
+    .election-dashboard-topbar .admin-profile {
+        padding: 5px 7px !important;
+        gap: 6px !important;
+    }
+}
+/* END EXACT DASHBOARD TOPBAR MATCH */
+
+
+        /* ELECTION MANAGEMENT COMPACT LAYOUT */
+        .container {
+            max-width: 100%;
+            margin: 10px auto 18px;
+            padding: 0 22px;
+        }
+
+        .page-title {
+            margin-bottom: 12px;
+            min-height: 48px;
+            flex-wrap: nowrap;
+            align-items: center;
+        }
+
+        .page-title h1 {
+            margin: 0;
+            font-size: 23px;
+            line-height: 1.3;
+        }
+
+        .page-title p { display: none; }
+
+        .page-title .create-btn {
+            flex: 0 0 auto;
+            white-space: nowrap;
+            padding: 11px 18px;
+        }
+
+        .panel {
+            padding: 18px 20px;
+            margin-bottom: 14px;
+        }
+
+        .panel h2 { margin-bottom: 14px; }
+
+        .election-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 0 0 14px;
+        }
+
+        .election-search-wrap {
+            flex: 1 1 260px;
+            max-width: 430px;
+        }
+
+        .election-search-wrap input {
+            width: 100%;
+            height: 42px;
+            padding: 9px 13px;
+            border: 1px solid #d5deea;
+            border-radius: 9px;
+            background: #fff;
+            font-size: 14px;
+        }
+
+        .election-entries {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .election-entries select {
+            width: 70px;
+            height: 38px;
+            padding: 5px 8px;
+            border: 1px solid #d5deea;
+            border-radius: 8px;
+            background: #fff;
+            color: #1e293b;
+        }
+
+        .table-wrapper { overflow-x: hidden; }
+        .table-wrapper table { width: 100%; min-width: 0; table-layout: fixed; }
+
+        .table-wrapper th,
+        .table-wrapper td {
+            padding: 11px 9px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+        .table-wrapper th:nth-child(1), .table-wrapper td:nth-child(1) { width: 6%; }
+        .table-wrapper th:nth-child(2), .table-wrapper td:nth-child(2) { width: 19%; }
+        .table-wrapper th:nth-child(3), .table-wrapper td:nth-child(3) { width: 25%; }
+        .table-wrapper th:nth-child(4), .table-wrapper td:nth-child(4) { width: 10%; }
+        .table-wrapper th:nth-child(5), .table-wrapper td:nth-child(5) { width: 12%; }
+        .table-wrapper th:nth-child(6), .table-wrapper td:nth-child(6) { width: 28%; }
+
+        .table-wrapper td form {
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .election-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+            padding-top: 13px;
+            border-top: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .election-page-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .election-page-buttons button {
+            border: 1px solid #d5deea;
+            background: #fff;
+            color: #334155;
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .election-page-buttons button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .election-page-buttons button:not(:disabled):hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        @media(max-width: 760px) {
+            .container { padding: 0 12px; margin-top: 8px; }
+            .page-title { flex-wrap: wrap; gap: 10px; }
+            .page-title h1 { font-size: 20px; }
+            .page-title .create-btn { padding: 10px 12px; font-size: 13px; }
+            .panel { padding: 14px 12px; }
+            .table-wrapper { overflow-x: auto; }
+            .table-wrapper table { min-width: 650px; }
+        }
+
+        @media(max-width: 480px) {
+            .election-toolbar { align-items: stretch; }
+            .election-search-wrap { max-width: none; flex-basis: 100%; }
+            .election-pagination { align-items: flex-start; flex-direction: column; }
+        }
+
+    
+/* COMPACT ALL ELECTIONS CARD */
+.elections-list-panel {
+    padding: 12px 16px !important;
+    margin-bottom: 10px !important;
+}
+
+.elections-list-panel h2 {
+    margin-top: 0 !important;
+    margin-bottom: 9px !important;
+    font-size: 18px;
+}
+
+.elections-list-panel .election-toolbar {
+    margin-bottom: 8px !important;
+    gap: 8px;
+}
+
+.elections-list-panel .election-search-wrap input {
+    height: 36px;
+    padding: 7px 11px;
+}
+
+.elections-list-panel th,
+.elections-list-panel td {
+    padding: 8px 8px !important;
+}
+
+.elections-list-panel .election-pagination {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+}
+
+    
+/* EXTRA COMPACT ALL ELECTIONS CARD */
+.elections-list-panel {
+    padding: 9px 13px !important;
+    margin-bottom: 8px !important;
+}
+
+.elections-list-panel h2 {
+    margin-bottom: 6px !important;
+    font-size: 17px !important;
+}
+
+.elections-list-panel .election-toolbar {
+    margin-bottom: 5px !important;
+}
+
+.elections-list-panel .election-search-wrap input {
+    height: 33px !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+}
+
+.elections-list-panel .election-entries select {
+    height: 30px !important;
+    padding: 4px 7px !important;
+}
+
+.elections-list-panel th,
+.elections-list-panel td {
+    padding: 6px 7px !important;
+    font-size: 12px !important;
+}
+
+.elections-list-panel .election-pagination {
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+}
+
+.elections-list-panel .election-page-buttons button {
+    padding: 6px 10px !important;
+}
+
+    
+/* REDUCE ELECTION ACTIONS EMPTY SPACE */
+.elections-list-panel table {
+    table-layout: fixed !important;
+}
+
+.elections-list-panel th:nth-child(3),
+.elections-list-panel td:nth-child(3) {
+    width: 36% !important;
+}
+
+.elections-list-panel th:nth-child(6),
+.elections-list-panel td:nth-child(6) {
+    width: 17% !important;
+}
+
+.elections-list-panel td:nth-child(6) {
+    padding-left: 3px !important;
+    padding-right: 5px !important;
+    white-space: nowrap;
+}
+
+.elections-list-panel .action-form {
+    margin: 1px !important;
+}
+
+.elections-list-panel .action-btn {
+    padding: 7px 9px !important;
+    white-space: nowrap;
+}
+
+    
+/* FINAL ELECTION TABLE SPACE ADJUSTMENT */
+.elections-list-panel th:nth-child(3),
+.elections-list-panel td:nth-child(3) {
+    width: 33% !important;
+}
+
+.elections-list-panel th:nth-child(6),
+.elections-list-panel td:nth-child(6) {
+    width: 20% !important;
+}
+
+.elections-list-panel td:nth-child(6) {
+    padding-left: 0 !important;
+    text-align: left !important;
+}
+
+.elections-list-panel .action-form {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+/* Entries dropdown remains; bottom pagination removed */
+.elections-list-panel .election-pagination {
+    display: none !important;
+}
+
+    
+/* ATTRACTIVE ELECTION CARD AND SEARCH DESIGN */
+.elections-list-panel {
+    background: #ffffff;
+    border: 1px solid #e1eaf5;
+    border-radius: 15px;
+    padding: 14px 17px !important;
+    box-shadow: 0 5px 18px rgba(30, 64, 175, 0.07);
+}
+
+.elections-list-panel h2 {
+    color: #173b72 !important;
+    font-size: 19px !important;
+    font-weight: 750;
+    margin-bottom: 12px !important;
+}
+
+.elections-list-panel .election-toolbar {
+    margin-bottom: 12px !important;
+    gap: 14px;
+}
+
+.elections-list-panel .election-search-wrap {
+    max-width: 480px;
+}
+
+.elections-list-panel .election-search-wrap input {
+    height: 43px !important;
+    padding: 10px 15px !important;
+    border: 1px solid #cbd9eb !important;
+    border-radius: 11px !important;
+    background: #f8fbff !important;
+    color: #1e293b;
+    font-size: 14px !important;
+    box-shadow: 0 2px 7px rgba(30, 64, 175, 0.05);
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.elections-list-panel .election-search-wrap input:focus {
+    outline: none;
+    border-color: #3976d7 !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.13);
+}
+
+.elections-list-panel .election-entries {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.elections-list-panel .election-entries select {
+    height: 36px !important;
+    min-width: 65px;
+    padding: 5px 10px !important;
+    border: 1px solid #cbd9eb;
+    border-radius: 9px;
+    background: #f8fbff;
+    color: #1e40af;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.elections-list-panel th,
+.elections-list-panel td {
+    padding-top: 13px !important;
+    padding-bottom: 13px !important;
+    line-height: 1.55;
+}
+
+.elections-list-panel thead th {
+    background: #edf4ff !important;
+    color: #244b83;
+    font-weight: 700;
+    border-bottom: 1px solid #d7e4f5;
+}
+
+.elections-list-panel tbody tr {
+    transition: background .18s ease;
+}
+
+.elections-list-panel tbody tr:hover {
+    background: #f5f9ff;
+}
+
+.elections-list-panel tbody td {
+    border-bottom: 1px solid #edf1f7;
+}
+
+.elections-list-panel .action-btn {
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.10);
+}
+
+.elections-list-panel .status {
+    padding: 6px 10px;
+    letter-spacing: .2px;
+}
+
+    
+/* FINAL ELECTION ROW HEIGHT REDUCTION */
+.elections-list-panel th,
+.elections-list-panel td {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+}
+
+    
+/* SPREAD ELECTION TABLE CONTENT HORIZONTALLY */
+.elections-list-panel th:nth-child(1),
+.elections-list-panel td:nth-child(1) { width: 6% !important; }
+
+.elections-list-panel th:nth-child(2),
+.elections-list-panel td:nth-child(2) { width: 19% !important; }
+
+.elections-list-panel th:nth-child(3),
+.elections-list-panel td:nth-child(3) { width: 30% !important; }
+
+.elections-list-panel th:nth-child(4),
+.elections-list-panel td:nth-child(4) { width: 10% !important; }
+
+.elections-list-panel th:nth-child(5),
+.elections-list-panel td:nth-child(5) { width: 12% !important; }
+
+.elections-list-panel th:nth-child(6),
+.elections-list-panel td:nth-child(6) { width: 23% !important; }
+
+.elections-list-panel td:nth-child(6) {
+    padding-right: 24px !important;
+}
+
+    
+/* CORRECT ACTION BUTTON RIGHT ALIGNMENT */
+.elections-list-panel th:nth-child(3),
+.elections-list-panel td:nth-child(3) {
+    width: 28% !important;
+}
+
+.elections-list-panel th:nth-child(6),
+.elections-list-panel td:nth-child(6) {
+    width: 25% !important;
+}
+
+.elections-list-panel td:nth-child(6) {
+    padding-left: 0 !important;
+    padding-right: 3px !important;
+    text-align: left !important;
+}
+
+.elections-list-panel td:nth-child(6) .action-form {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+    
+/* FINAL ACTION BUTTON POSITION FIX */
+.elections-list-panel td:nth-child(6) {
+    text-align: right !important;
+    padding-left: 3px !important;
+    padding-right: 8px !important;
+}
+
+.elections-list-panel td:nth-child(6) .action-form {
+    margin: 1px 0 1px 3px !important;
+}
+
+    
+/* FINAL BALANCED WIDTHS FOR ALL SIX ELECTION COLUMNS */
+.elections-list-panel table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+}
+
+.elections-list-panel th:nth-child(1),
+.elections-list-panel td:nth-child(1) { width: 6% !important; }
+
+.elections-list-panel th:nth-child(2),
+.elections-list-panel td:nth-child(2) { width: 20% !important; }
+
+.elections-list-panel th:nth-child(3),
+.elections-list-panel td:nth-child(3) { width: 29% !important; }
+
+.elections-list-panel th:nth-child(4),
+.elections-list-panel td:nth-child(4) { width: 11% !important; }
+
+.elections-list-panel th:nth-child(5),
+.elections-list-panel td:nth-child(5) { width: 13% !important; }
+
+.elections-list-panel th:nth-child(6),
+.elections-list-panel td:nth-child(6) { width: 21% !important; }
+
+.elections-list-panel th:nth-child(6) {
+    text-align: right !important;
+    padding-right: 8px !important;
+}
+
+.elections-list-panel td:nth-child(6) {
+    text-align: right !important;
+    padding-right: 8px !important;
+    white-space: nowrap !important;
+}
+
+.elections-list-panel td:nth-child(6) .action-form {
+    display: inline-block !important;
+    margin: 1px 0 1px 4px !important;
+}
+
+
+/* PROFESSIONAL ALL ELECTIONS CARD DESIGN */
+.elections-list-panel {
+    background: #ffffff !important;
+    border: 1px solid #dce6f2 !important;
+    border-radius: 17px !important;
+    padding: 20px 22px !important;
+    box-shadow: 0 6px 22px rgba(30, 58, 95, 0.08) !important;
+}
+
+.elections-list-panel h2 {
+    color: #183b65 !important;
+    font-size: 20px !important;
+    font-weight: 750 !important;
+    padding-left: 12px !important;
+    border-left: 4px solid #3976c9 !important;
+    margin: 0 0 16px !important;
+}
+
+.elections-list-panel .election-toolbar {
+    margin-bottom: 14px !important;
+}
+
+.elections-list-panel .election-search-wrap input {
+    background: #f7faff !important;
+    border: 1px solid #d4e0ef !important;
+    border-radius: 10px !important;
+    color: #243b53 !important;
+    box-shadow: inset 0 1px 2px rgba(30, 58, 95, 0.03) !important;
+}
+
+.elections-list-panel .election-search-wrap input:focus {
+    background: #ffffff !important;
+    border-color: #3976c9 !important;
+    box-shadow: 0 0 0 3px rgba(57, 118, 201, 0.12) !important;
+}
+
+.elections-list-panel .election-entries {
+    color: #42566f !important;
+}
+
+.elections-list-panel .election-entries select {
+    background: #f7faff !important;
+    border: 1px solid #d4e0ef !important;
+    color: #244d7c !important;
+}
+
+.elections-list-panel .table-wrapper {
+    border: 1px solid #e1e9f2 !important;
+    border-radius: 11px !important;
+    overflow: hidden !important;
+}
+
+.elections-list-panel thead th {
+    background: #eaf1fa !important;
+    color: #23466f !important;
+    border-bottom: 1px solid #d5e1ef !important;
+    font-weight: 700 !important;
+}
+
+.elections-list-panel tbody td {
+    color: #34465c !important;
+    border-bottom: 1px solid #edf1f6 !important;
+}
+
+.elections-list-panel tbody tr:nth-child(even) {
+    background: #f9fbfe !important;
+}
+
+.elections-list-panel tbody tr:hover {
+    background: #edf5ff !important;
+}
+
+.elections-list-panel tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+.elections-list-panel .action-btn {
+    background: #2864c5 !important;
+    color: #ffffff !important;
+    border: 1px solid #2864c5 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 5px rgba(40, 100, 197, 0.16) !important;
+}
+
+.elections-list-panel .action-btn:hover {
+    background: #1e4f9d !important;
+    border-color: #1e4f9d !important;
+}
+
+.elections-list-panel .status {
+    border: 1px solid transparent !important;
+}
+
+.elections-list-panel .stopped {
+    background: #fff0ef !important;
+    color: #a53636 !important;
+    border-color: #f5d5d2 !important;
+}
+
+.elections-list-panel .running {
+    background: #e8f6ef !important;
+    color: #187447 !important;
+    border-color: #c9ead8 !important;
+}
+
+.elections-list-panel .draft {
+    background: #eef2f7 !important;
+    color: #53657a !important;
+    border-color: #dce4ed !important;
+}
+
+
+/* VIBRANT PROFESSIONAL ELECTIONS THEME */
+.elections-list-panel {
+    border: 1px solid #cbd9ff !important;
+    border-top: 5px solid #5269dc !important;
+    border-radius: 17px !important;
+    background: linear-gradient(145deg, #ffffff 0%, #f7f8ff 100%) !important;
+    box-shadow: 0 9px 26px rgba(76, 81, 191, .13) !important;
+}
+
+.elections-list-panel h2 {
+    display: inline-block;
+    padding: 9px 16px !important;
+    border: none !important;
+    border-radius: 10px !important;
+    color: #ffffff !important;
+    background: linear-gradient(110deg, #3157c8, #7545c8) !important;
+    box-shadow: 0 4px 12px rgba(82, 83, 190, .22) !important;
+}
+
+.elections-list-panel .election-toolbar {
+    padding: 12px 14px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(100deg, #edf2ff, #f4edff, #e9f8fa) !important;
+    border: 1px solid #dce3ff !important;
+}
+
+.elections-list-panel .election-search-wrap input {
+    background: #ffffff !important;
+    border: 1px solid #b8c8f5 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 9px rgba(76, 81, 191, .08) !important;
+}
+
+.elections-list-panel .election-search-wrap input:focus {
+    border-color: #654bd0 !important;
+    box-shadow: 0 0 0 3px rgba(101, 75, 208, .16) !important;
+}
+
+.elections-list-panel .election-entries {
+    color: #394c85 !important;
+}
+
+.elections-list-panel .election-entries select {
+    background: #ffffff !important;
+    border: 1px solid #9eafea !important;
+    color: #5141b2 !important;
+}
+
+.elections-list-panel .table-wrapper {
+    border: 1px solid #d7e0fa !important;
+    border-radius: 12px !important;
+}
+
+.elections-list-panel thead th {
+    background: linear-gradient(110deg, #3157c8, #6250c8, #7545c8) !important;
+    color: #ffffff !important;
+    border-bottom: none !important;
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+    letter-spacing: .2px;
+}
+
+.elections-list-panel tbody tr:nth-child(odd) {
+    background: #ffffff !important;
+}
+
+.elections-list-panel tbody tr:nth-child(even) {
+    background: #f0f4ff !important;
+}
+
+.elections-list-panel tbody tr:hover {
+    background: #e5edff !important;
+}
+
+.elections-list-panel tbody td {
+    color: #34466c !important;
+    border-bottom: 1px solid #e1e7f5 !important;
+}
+
+.elections-list-panel tbody td:nth-child(1) {
+    color: #5265bd !important;
+    font-weight: 700 !important;
+}
+
+.elections-list-panel tbody td:nth-child(2) strong {
+    color: #263f87 !important;
+}
+
+.elections-list-panel .action-btn {
+    border: none !important;
+    border-radius: 8px !important;
+    box-shadow: 0 3px 8px rgba(40, 60, 130, .18) !important;
+}
+
+.elections-list-panel .start-btn {
+    background: linear-gradient(110deg, #0eaa78, #13bd91) !important;
+}
+
+.elections-list-panel .stop-btn {
+    background: linear-gradient(110deg, #e34b62, #f07862) !important;
+}
+
+.elections-list-panel .restart-btn {
+    background: linear-gradient(110deg, #e58a24, #f1b43d) !important;
+}
+
+.elections-list-panel .status {
+    font-weight: 750 !important;
+    border-radius: 20px !important;
+}
+
+.elections-list-panel .running {
+    background: #d9f8e9 !important;
+    color: #08794d !important;
+    border: 1px solid #9de5c2 !important;
+}
+
+.elections-list-panel .stopped {
+    background: #ffe4e8 !important;
+    color: #bd2948 !important;
+    border: 1px solid #ffc0cb !important;
+}
+
+.elections-list-panel .draft {
+    background: #e9e7ff !important;
+    color: #5943b5 !important;
+    border: 1px solid #c9c0ff !important;
+}
+
+
+/* COMPACT CARD */
+.elections-list-panel {
+    padding: 12px 15px !important;
+    border-radius: 13px !important;
+    border-top: 3px solid #3157c8 !important;
+    box-shadow: 0 4px 13px rgba(40, 60, 110, .09) !important;
+}
+
+.elections-list-panel h2 {
+    margin: 0 0 9px !important;
+    padding: 7px 12px !important;
+    font-size: 17px !important;
+    border-radius: 8px !important;
+}
+
+.elections-list-panel .election-toolbar {
+    padding: 7px 10px !important;
+    margin-bottom: 9px !important;
+    gap: 9px !important;
+}
+
+.elections-list-panel .election-search-wrap input {
+    height: 36px !important;
+    padding: 7px 11px !important;
+    font-size: 13px !important;
+}
+
+.elections-list-panel .election-entries select {
+    height: 31px !important;
+}
+
+/* SAME COLOR FOR ALL COLUMN HEADINGS */
+.elections-list-panel thead th,
+.elections-list-panel thead th:nth-child(n) {
+    background: #294d80 !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid #294d80 !important;
+    padding: 9px 8px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+/* SAME BACKGROUND FOR EVERY ROW */
+.elections-list-panel tbody tr,
+.elections-list-panel tbody tr:nth-child(odd),
+.elections-list-panel tbody tr:nth-child(even) {
+    background: #ffffff !important;
+}
+
+.elections-list-panel tbody tr:hover {
+    background: #f1f6fd !important;
+}
+
+.elections-list-panel tbody td {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid #e7edf5 !important;
+    color: #34465c !important;
+}
+
+.elections-list-panel tbody td:nth-child(2) strong {
+    color: #263f70 !important;
+}
+
+/* CLEAN SOLID ACTION BUTTON COLORS */
+.elections-list-panel .action-btn {
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 7px !important;
+    padding: 7px 9px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.elections-list-panel .start-btn {
+    background: #16845b !important;
+}
+
+.elections-list-panel .start-btn:hover {
+    background: #106b49 !important;
+}
+
+.elections-list-panel .stop-btn {
+    background: #c74750 !important;
+}
+
+.elections-list-panel .stop-btn:hover {
+    background: #a93640 !important;
+}
+
+.elections-list-panel .restart-btn {
+    background: #315fc0 !important;
+}
+
+.elections-list-panel .restart-btn:hover {
+    background: #244b9d !important;
+}
+
+
+/* PROFESSIONAL NAVY SLATE ELECTION THEME */
+
+.elections-list-panel {
+    display: grid !important;
+    grid-template-columns: minmax(180px, 1fr) auto;
+    align-items: center;
+    gap: 0 18px;
+    background: #ffffff !important;
+    border: 1px solid #d8e1ec !important;
+    border-radius: 15px !important;
+    padding: 19px 21px !important;
+    box-shadow: 0 5px 18px rgba(31, 55, 80, .08) !important;
+}
+
+.elections-list-panel > h2 {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0 !important;
+    padding: 0 0 0 12px !important;
+    border: none !important;
+    border-left: 4px solid #315b86 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #243b53 !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    line-height: 1.4;
+}
+
+.elections-list-panel > .election-toolbar {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px !important;
+    margin: 0 0 13px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+.elections-list-panel .election-search-wrap {
+    flex: 0 1 300px;
+    max-width: 300px !important;
+}
+
+.elections-list-panel .election-search-wrap input {
+    width: 100%;
+    height: 39px !important;
+    padding: 8px 13px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 9px !important;
+    background: #f8fafc !important;
+    color: #243b53 !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.elections-list-panel .election-search-wrap input:focus {
+    outline: none;
+    border-color: #315b86 !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(49, 91, 134, .12) !important;
+}
+
+.elections-list-panel .election-entries {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #526579 !important;
+    font-size: 12px !important;
+    font-weight: 650 !important;
+}
+
+.elections-list-panel .election-entries select {
+    height: 35px !important;
+    min-width: 62px;
+    padding: 5px 9px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background: #f8fafc !important;
+    color: #243b53 !important;
+    font-weight: 700;
+}
+
+.elections-list-panel > .table-wrapper {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    border: 1px solid #dce4ed !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+}
+
+.elections-list-panel thead th,
+.elections-list-panel thead th:nth-child(n) {
+    background: #29445f !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid #29445f !important;
+    padding: 10px 9px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+.elections-list-panel tbody tr,
+.elections-list-panel tbody tr:nth-child(odd),
+.elections-list-panel tbody tr:nth-child(even) {
+    background: #ffffff !important;
+}
+
+.elections-list-panel tbody tr:hover {
+    background: #f1f5f9 !important;
+}
+
+.elections-list-panel tbody td {
+    color: #3b4f63 !important;
+    border-bottom: 1px solid #e8edf3 !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+}
+
+.elections-list-panel tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+.elections-list-panel tbody td:nth-child(2) strong {
+    color: #243b53 !important;
+}
+
+.elections-list-panel .status {
+    border: 1px solid transparent !important;
+    font-weight: 700 !important;
+}
+
+.elections-list-panel .running {
+    background: #e8f4ee !important;
+    color: #26734d !important;
+    border-color: #c8e3d3 !important;
+}
+
+.elections-list-panel .stopped {
+    background: #fbecec !important;
+    color: #a94444 !important;
+    border-color: #efd0d0 !important;
+}
+
+.elections-list-panel .draft {
+    background: #eef2f6 !important;
+    color: #526579 !important;
+    border-color: #d9e1e9 !important;
+}
+
+.elections-list-panel .action-btn {
+    border: none !important;
+    border-radius: 7px !important;
+    padding: 7px 10px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.elections-list-panel .start-btn {
+    background: #26734d !important;
+}
+
+.elections-list-panel .start-btn:hover {
+    background: #1d5d3e !important;
+}
+
+.elections-list-panel .stop-btn {
+    background: #b94b50 !important;
+}
+
+.elections-list-panel .stop-btn:hover {
+    background: #993b40 !important;
+}
+
+.elections-list-panel .restart-btn {
+    background: #315b86 !important;
+}
+
+.elections-list-panel .restart-btn:hover {
+    background: #244665 !important;
+}
+
+.elections-list-panel .results-note {
+    grid-column: 1 / -1;
+    margin-top: 10px !important;
+    color: #64748b !important;
+}
+
+@media (max-width: 760px) {
+    .elections-list-panel {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 15px 12px !important;
+    }
+
+    .elections-list-panel > h2 {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .elections-list-panel > .election-toolbar {
+        grid-column: 1;
+        grid-row: 2;
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-bottom: 2px !important;
+    }
+
+    .elections-list-panel .election-search-wrap {
+        flex: 1 1 190px;
+        max-width: none !important;
+    }
+
+    .elections-list-panel > .table-wrapper {
+        grid-column: 1;
+        grid-row: 3;
+        overflow-x: auto !important;
+    }
+
+    .elections-list-panel > .results-note {
+        grid-column: 1;
+    }
+}
+
+
+
+/* =====================================================
+   CANDIDATE-MATCHED ELECTION MANAGEMENT UI
+   UI ONLY - existing election logic preserved
+   ===================================================== */
+
+.main > .content .page-title {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 18px !important;
+    width: 100%;
+    margin-bottom: 4px !important;
+}
+
+.candidate-header-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex-wrap: nowrap !important;
+    gap: 12px !important;
+    flex: 0 0 auto !important;
+    min-width: 0;
+}
+
+.candidate-search-wrap {
+    position: relative;
+    width: 260px !important;
+    max-width: 260px !important;
+    flex: 0 1 260px !important;
+    margin: 0 !important;
+}
+
+.candidate-search-wrap input {
+    width: 100%;
+    height: 40px !important;
+    padding: 9px 14px 9px 40px !important;
+    border: 1px solid #c8d6ee !important;
+    border-radius: 9px !important;
+    outline: none;
+    background: linear-gradient(110deg,#eff6ff,#faf7ff) !important;
+    color: #26364d !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+}
+
+.candidate-search-wrap input:focus {
+    border-color: #6688e5 !important;
+    background: #fff !important;
+    box-shadow: 0 0 0 3px rgba(83,109,254,.13) !important;
+}
+
+.candidate-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    width: 13px;
+    height: 13px;
+    border: 2px solid #6479b7;
+    border-radius: 50%;
+    box-sizing: border-box;
+    font-size: 0;
+    line-height: 0;
+    pointer-events: none;
+}
+
+.candidate-search-icon::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 2px;
+    background: #6479b7;
+    right: -5px;
+    bottom: -3px;
+    transform: rotate(45deg);
+    border-radius: 2px;
+}
+
+.candidate-header-actions .add-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 11px 16px !important;
+    border: none !important;
+    border-radius: 9px !important;
+    background: linear-gradient(120deg, #7c3aed, #5b21b6) !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    font-weight: bold !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+}
+
+.candidate-header-actions .add-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(124,58,237,0.25) !important;
+}
+
+.main > .content .elections-list-panel {
+    display: block !important;
+    grid-template-columns: none !important;
+    gap: 0 !important;
+    background: #fff !important;
+    border: none !important;
+    border-top: none !important;
+    border-radius: 14px !important;
+    padding: 13px 16px 12px !important;
+    margin: 0 0 12px !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06) !important;
+}
+
+.main > .content .elections-list-panel .candidate-panel-heading {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100%;
+    margin-bottom: 10px !important;
+}
+
+.main > .content .elections-list-panel h2 {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #5b21b6 !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 22px !important;
+}
+
+.candidate-entries-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.candidate-entries-label select {
+    height: 32px !important;
+    min-width: 65px;
+    padding: 4px 8px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 7px !important;
+    background: #fff !important;
+    color: #334155 !important;
+}
+
+.elections-list-panel > .table-wrapper {
+    display: block !important;
+    height: 260px !important;
+    max-height: 260px !important;
+    overflow: auto !important;
+    border: none !important;
+    border-radius: 9px !important;
+    scrollbar-width: thin;
+    scrollbar-color: #a8b9d8 #edf2f9;
+}
+
+.elections-list-panel .table-wrapper table {
+    width: 100% !important;
+    min-width: 850px !important;
+    margin: 0 !important;
+    table-layout: auto !important;
+}
+
+.elections-list-panel .table-wrapper th,
+.elections-list-panel .table-wrapper td {
+    vertical-align: middle;
+}
+
+.elections-list-panel .table-wrapper thead th {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 2 !important;
+}
+
+.elections-list-panel .table-wrapper th:nth-child(n),
+.elections-list-panel .table-wrapper td:nth-child(n) {
+    width: auto !important;
+}
+
+.elections-list-panel .election-pagination {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+}
+
+.elections-list-panel .results-note {
+    margin-top: 10px !important;
+}
+
+@media (max-width: 720px) {
+    .main > .content .page-title {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        flex-wrap: wrap !important;
+    }
+
+    .candidate-header-actions {
+        width: 100%;
+        justify-content: flex-start !important;
+        flex-wrap: wrap !important;
+    }
+
+    .candidate-search-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+
+    .candidate-panel-heading {
+        flex-wrap: wrap !important;
+    }
+
+    .candidate-entries-label {
+        margin-left: 0;
+    }
+}
+
+/* END CANDIDATE-MATCHED ELECTION MANAGEMENT UI */
+
+
+
+/* SIMPLE PROFESSIONAL ELECTION LIST */
+.elections-list-panel .table-wrapper {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 10px !important;
+    overflow: auto !important;
+}
+
+.elections-list-panel .table-wrapper table {
+    width: 100% !important;
+    min-width: 760px !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+.elections-list-panel .table-wrapper thead th {
+    background: #f5f3ff !important;
+    color: #514078 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    padding: 13px 14px !important;
+    border-bottom: 1px solid #e7e1f2 !important;
+    text-transform: uppercase !important;
+    letter-spacing: .45px !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row {
+    background: #ffffff !important;
+    transition: background .15s ease !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row:hover {
+    background: #faf8ff !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td {
+    padding: 15px 14px !important;
+    border-bottom: 1px solid #edf0f5 !important;
+    color: #475569 !important;
+    font-size: 12px !important;
+    vertical-align: middle !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td:first-child {
+    color: #7c3aed !important;
+    font-weight: 700 !important;
+    width: 55px !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td:nth-child(2) strong {
+    display: inline-block !important;
+    color: #54269a !important;
+    background: #f1ebff !important;
+    border: 1px solid #e5d9ff !important;
+    border-radius: 6px !important;
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td:nth-child(3) {
+    color: #64748b !important;
+    line-height: 1.5 !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td:nth-child(4) {
+    white-space: nowrap !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td:nth-child(5) {
+    white-space: nowrap !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row:last-child td {
+    border-bottom: none !important;
+}
+
+
+/* FULL ROW HIGHLIGHT - CLEAN DESIGN */
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row {
+    background: #f5f2fc !important;
+    box-shadow: inset 4px 0 0 #8052c7 !important;
+    transition: background .18s ease, box-shadow .18s ease !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row:nth-child(even) {
+    background: #f0ecf9 !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row:hover {
+    background: #e9e1f7 !important;
+    box-shadow: inset 5px 0 0 #6336a8 !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td {
+    background: transparent !important;
+    border-bottom: 1px solid #e2dced !important;
+    padding-top: 15px !important;
+    padding-bottom: 15px !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td:nth-child(2) strong {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    color: #452477 !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    box-shadow: none !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row:last-child td {
+    border-bottom: none !important;
+}
+
+
+/* COMPACT ELECTION ROWS - NO LEFT ACCENT */
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row {
+    box-shadow: none !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row:hover {
+    box-shadow: none !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    line-height: 1.3 !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td:nth-child(2) strong {
+    line-height: 1.3 !important;
+    font-size: 12px !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td:nth-child(3) {
+    line-height: 1.35 !important;
+    font-size: 11px !important;
+}
+
+.elections-list-panel .table-wrapper tbody tr.election-data-row td:nth-child(5) .status {
+    padding: 4px 8px !important;
+}
+
+
+/* Main page dark right-side scrollbar */
+html {
+    overflow-y: scroll;
+    scrollbar-width: auto;
+    scrollbar-color: #475569 #10172a;
+}
+html::-webkit-scrollbar {
+    width: 10px;
+}
+html::-webkit-scrollbar-track {
+    background: #10172a;
+}
+html::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 10px;
+}
+html::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="icon-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+  <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 4 3 6-7"/></symbol>
+  <symbol id="icon-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 11h6M9 15h6"/></symbol>
+  <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></symbol>
+  <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h6v18h-6"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <img class="brand-mark"
+                 src="{{ url_for('static', filename='images/brand-logo.svg') }}"
+                 alt="AI Voting System logo">
+            <div>
+                <div class="brand-name">AI VOTING SYSTEM</div>
+                <div class="brand-sub">ADMIN CONTROL CENTER</div>
+            </div>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+        <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-grid"/></svg></span> Dashboard
+        </a>
+        <a class="nav-link" href="{{ url_for('voters.voter_list') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-users"/></svg></span> Voter Management
+        </a>
+        <a class="nav-link" href="{{ url_for('candidates.candidate_list') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-user"/></svg></span> Candidate Management
+        </a>
+        <a class="nav-link active" href="{{ url_for('elections.election_list') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-calendar"/></svg></span> Election Management
+        </a>
+
+        <div class="nav-label">MONITORING</div>
+        <a class="nav-link" href="{{ url_for('admin.results') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-chart"/></svg></span> Election Results
+        </a>
+        <a class="nav-link" href="{{ url_for('admin.pending_registrations') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-clipboard"/></svg></span> Registration Requests
+        </a>
+        <a class="nav-link" href="{{ url_for('admin.profile_update_requests') }}">
+            <span class="nav-icon"><svg class="ui-icon"><use href="#icon-clipboard"/></svg></span> User Update Profile Requests
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="system-note">
+                <strong><svg class="ui-icon"><use href="#icon-shield"/></svg> System workspace</strong><br>
+                Educational demonstration environment.
+            </div>
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ session.get('admin_logout_csrf', '') }}">
+                <button type="submit" class="logout-btn">
+                    <svg class="ui-icon"><use href="#icon-logout"/></svg> Sign out securely
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <main class="main">
+        <header class="topbar election-dashboard-topbar">
+            <div class="topbar-left">
+                <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Open menu">
+                    <svg class="ui-icon"><use href="#icon-menu"/></svg>
+                </button>
+                <div>
+                    <h1>Election Management</h1>
+                    <div class="breadcrumb">Admin Portal / Election Management</div>
+                </div>
+            </div>
+
+            {% with admin_display_name=username, admin_date_id='admin-current-date' %}
+{% include "admin/_admin_details.html" %}
+{% endwith %}
+        </header>
+
+        <section class="content">
+            <div class="container">
+
+    <div class="page-title">
+        <div>
+            <h1>Manage Elections</h1>
+            <p>Create and manage elections for your system.</p>
+        </div>
+
+        <div class="candidate-header-actions">
+            <div class="candidate-search-wrap">
+                <span class="candidate-search-icon" aria-hidden="true"></span>
+                <input type="search" id="electionSearch"
+                       placeholder="Search by election name..."
+                       aria-label="Search elections by name"
+                       autocomplete="off">
+            </div>
+            <a href="{{ url_for('elections.create_election_page') }}"
+               class="create-btn add-btn">
+                + Create New Election
+            </a>
+        </div>
+    </div>
+
+
+    <!-- CREATE ELECTION FORM -->
+
+    <!-- ALL ELECTIONS -->
+
+    <div class="panel elections-list-panel">
+
+        <div class="candidate-panel-heading">
+            <h2>All Elections</h2>
+            <label class="candidate-entries-label">
+                Show Entries
+                <select id="electionPageSize"\1>
+            <option value="4" selected>4</option>
+            <option value="8">8</option>
+            <option value="12">12</option>
+            <option value="20">20</option>
+        </select>
+            </label>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Election Name</th>
+                        <th>Description</th>
+                        
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for election in elections %}
+
+                    <tr class="election-data-row" data-election-name="{{ election.election_name|lower|e }}">
+
+                        <td>{{ election.id }}</td>
+
+                        <td>
+                            <strong>{{ election.election_name }}</strong>
+                        </td>
+
+                        <td>
+                            {{ election.description or 'No description' }}
+                        </td>
+
+                        <td>
+
+                            <span class="status {{ election.status }}">
+                                {{ election.status }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if election.status == 'draft' %}
+
+                                <form
+                                    class="action-form"
+                                    method="POST"
+                                    action="{{ url_for('elections.election_action', election_id=election.id) }}">
+
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                                    <input
+                                        type="hidden"
+                                        name="action"
+                                        value="start"
+                                    >
+
+                                    <button
+                                        class="action-btn start-btn"
+                                        type="submit">
+                                        ▶ Start
+                                    </button>
+
+                                </form>
+
+                            {% elif election.status == 'running' %}
+
+                                <form
+                                    class="action-form"
+                                    method="POST"
+                                    action="{{ url_for('elections.election_action', election_id=election.id) }}">
+
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                                    <input
+                                        type="hidden"
+                                        name="action"
+                                        value="stop"
+                                    >
+
+                                    <button
+                                        class="action-btn stop-btn"
+                                        type="submit">
+                                        ■ Stop
+                                    </button>
+
+                                </form>
+
+                            {% elif election.status == 'stopped' %}
+
+                                <form
+                                    class="action-form"
+                                    method="POST"
+                                    action="{{ url_for('elections.election_action', election_id=election.id) }}">
+
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                                    <input
+                                        type="hidden"
+                                        name="action"
+                                        value="restart"
+                                    >
+
+                                    <button
+                                        class="action-btn restart-btn"
+                                        type="submit">
+                                        ↻ Restart
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="no-action">
+                                    No action available
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No elections created yet.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="election-pagination" id="electionPagination">
+            <span id="electionResultCount" aria-live="polite"></span>
+            <div class="election-page-buttons">
+                <button type="button" id="electionPrevPage" disabled>Previous</button>
+                <span id="electionPageInfo">Page 1</span>
+                <button type="button" id="electionNextPage" disabled>Next</button>
+            </div>
+        </div>
+
+        <p class="results-note">
+            Note: Starting and stopping elections changes their status.
+            Public results remain unpublished until separately approved.
+        </p>
+
+    </div>
+
+</div>
+        </section>
+    </main>
+</div>
+
+
+<!-- TOAST NOTIFICATIONS -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% for category, message in messages %}
+
+        <div class="toast {{ category }}">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+{% endwith %}
+
+<script>
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+
+    function toggleSidebar() {
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("show");
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+    }
+
+    const dateElement = document.getElementById("admin-current-date");
+    if (dateElement) {
+        dateElement.textContent = new Intl.DateTimeFormat(undefined, {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        }).format(new Date());
+    }
+</script>
+
+
+
+<script>
+
+    function showInAppToast(message, category) {
+        const toast = document.createElement("div");
+        toast.className = "toast " + (category || "error");
+        toast.textContent = message;
+        toast.setAttribute("role", "status");
+        toast.setAttribute("aria-live", "polite");
+        document.body.appendChild(toast);
+
+        setTimeout(function () {
+            toast.remove();
+        }, 2600);
+    }
+
+
+
+    // ELECTION SEARCH AND PAGINATION
+    (function () {
+        const searchInput = document.getElementById("electionSearch");
+        const pageSizeSelect = document.getElementById("electionPageSize");
+        const tableBody = document.querySelector(".table-wrapper tbody");
+        const resultCount = document.getElementById("electionResultCount");
+        const pageInfo = document.getElementById("electionPageInfo");
+        const previousButton = document.getElementById("electionPrevPage");
+        const nextButton = document.getElementById("electionNextPage");
+
+        if (!searchInput || !pageSizeSelect || !tableBody) return;
+
+        const electionRows = Array.from(
+            tableBody.querySelectorAll("tr.election-data-row")
+        );
+
+        const originalEmptyRow = tableBody.querySelector(
+            "tr:not(.election-data-row)"
+        );
+
+        let currentPage = 1;
+
+        const noMatchRow = document.createElement("tr");
+        noMatchRow.innerHTML =
+            '<td colspan="6" class="empty">No matching elections found.</td>';
+        noMatchRow.style.display = "none";
+        tableBody.appendChild(noMatchRow);
+
+        function renderElectionRows() {
+            const query = searchInput.value.trim().toLowerCase();
+            const pageSize = Number(pageSizeSelect.value) || 3;
+
+            const filteredRows = electionRows.filter(function (row) {
+                return (row.dataset.electionName || "").includes(query);
+            });
+
+            const totalPages = Math.max(
+                1, Math.ceil(filteredRows.length / pageSize)
+            );
+
+            currentPage = Math.min(currentPage, totalPages);
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = startIndex + pageSize;
+
+            electionRows.forEach(function (row) {
+                row.style.display = "none";
+            });
+
+            if (originalEmptyRow) {
+                originalEmptyRow.style.display =
+                    electionRows.length === 0 ? "" : "none";
+            }
+
+            filteredRows.slice(startIndex, endIndex).forEach(function (row) {
+                row.style.display = "";
+            });
+
+            noMatchRow.style.display =
+                electionRows.length > 0 && filteredRows.length === 0 ? "" : "none";
+
+            if (resultCount) {
+                resultCount.textContent = filteredRows.length === 0
+                    ? "Showing 0 elections"
+                    : "Showing " + (startIndex + 1) + " to " +
+                      Math.min(endIndex, filteredRows.length) + " of " +
+                      filteredRows.length + " elections";
+            }
+
+            if (pageInfo) {
+                pageInfo.textContent =
+                    "Page " + currentPage + " of " + totalPages;
+            }
+
+            if (previousButton) previousButton.disabled = currentPage <= 1;
+            if (nextButton) nextButton.disabled = currentPage >= totalPages;
+        }
+
+        searchInput.addEventListener("input", function () {
+            currentPage = 1;
+            renderElectionRows();
+        });
+
+        pageSizeSelect.addEventListener("change", function () {
+            currentPage = 1;
+            renderElectionRows();
+        });
+
+        if (previousButton) {
+            previousButton.addEventListener("click", function () {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderElectionRows();
+                }
+            });
+        }
+
+        if (nextButton) {
+            nextButton.addEventListener("click", function () {
+                currentPage++;
+                renderElectionRows();
+            });
+        }
+
+        renderElectionRows();
+    })();
+
+    updateCandidateSelection();
+
+</script>
+
+</body>
+</html>
+
+<style>
+
+/* Election card: match candidate entry spacing */
+.main > .content .elections-list-panel > .table-wrapper {
+    height: auto !important;
+    max-height: 260px !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+    margin-bottom: 0 !important;
+}
+
+.main > .content .elections-list-panel {
+    padding-bottom: 12px !important;
+}
+
+/* COMMON ADMIN SIDEBAR AND TOPBAR - ALL PAGES */
+
+@media (min-width: 769px) {
+    .sidebar {
+        width: 258px !important;
+        min-width: 258px !important;
+        max-width: 258px !important;
+    }
+
+    .main {
+        margin-left: 258px !important;
+    }
+}
+
+.topbar {
+    height: 76px !important;
+    min-height: 76px !important;
+    box-sizing: border-box !important;
+    padding: 0 22px !important;
+}
+
+.topbar-left {
+    gap: 13px !important;
+}
+
+.admin-profile {
+    padding: 5px 7px !important;
+    gap: 6px !important;
+}
+
+@media (max-width: 768px) {
+    .topbar {
+        height: 68px !important;
+        min-height: 68px !important;
+        padding: 0 13px !important;
+    }
+}
+
+
+/* COMMON ADMIN DETAILS DESIGN - ALL PAGES */
+
+.admin-profile {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 7px !important;
+    box-sizing: border-box !important;
+}
+
+.admin-profile .avatar {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex: 0 0 34px !important;
+    border-radius: 14px !important;
+    font-size: 20px !important;
+    font-weight: 850 !important;
+}
+
+.admin-profile .profile-name {
+    font-size: 11px !important;
+    max-width: 105px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+.admin-profile .profile-role {
+    font-size: 11px !important;
+}
+
+.admin-profile .profile-date {
+    font-size: 9px !important;
+}
+
+
+/* FINAL ADMIN DETAILS SIZE AND VISIBILITY FIX */
+
+.admin-profile {
+    min-height: 46px !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+}
+
+.admin-profile .avatar {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex: 0 0 34px !important;
+}
+
+.admin-profile .profile-details {
+    display: block !important;
+    min-width: 0 !important;
+}
+
+.admin-profile .profile-name {
+    display: block !important;
+    line-height: 1.35 !important;
+}
+
+.admin-profile .profile-role {
+    display: block !important;
+    margin-top: 2px !important;
+    line-height: 1.3 !important;
+}
+
+.admin-profile .profile-date {
+    display: block !important;
+    margin-top: 4px !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+}
+
+
+/* Dashboard-matched sidebar scrollbar */
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+.sidebar::-webkit-scrollbar-track {
+    background: #10172a;
+}
+.sidebar::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 10px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+
+
+/* Slight extra page height to enable actual scrolling */
+.main {
+    min-height: calc(100vh + 40px) !important;
+}
+
+</style>

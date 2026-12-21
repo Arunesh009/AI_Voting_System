@@ -1,0 +1,943 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Voter - AI Voting System</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 18px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .camera-box {
+            margin-top: 10px;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        #cameraVideo {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+            background: #0f172a;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .camera-btn {
+            padding: 10px 14px;
+            margin: 10px 6px 0 0;
+            border: 0;
+            border-radius: 6px;
+            color: white;
+            background: #2563eb;
+            cursor: pointer;
+        }
+
+        .camera-btn.capture {
+            background: #16a34a;
+        }
+
+        .camera-btn:disabled,
+        .primary-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .primary-btn:disabled {
+            background: #94a3b8;
+        }
+
+        .current-photo {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 10px;
+            background: #e2e8f0;
+        }
+
+        .preview {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .primary-btn,
+        .secondary-btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            margin-top: 22px;
+            font-size: 14px;
+        }
+
+        .primary-btn {
+            background: #16a34a;
+            color: white;
+        }
+
+        .secondary-btn {
+            background: #64748b;
+            color: white;
+            margin-left: 8px;
+        }
+
+        .flash {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .flash.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .flash.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+    
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            width: min(360px, calc(100% - 40px));
+        }
+        .toast {
+            padding: 13px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 5px 18px rgba(0,0,0,.16);
+            animation: toastSlideIn .2s ease-out;
+        }
+        .toast.error, .toast.danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #dc2626;
+        }
+        .toast.success {
+            background: #dcfce7;
+            color: #166534;
+            border-left: 4px solid #16a34a;
+        }
+        .toast.warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #d97706;
+        }
+        .toast.info, .toast.message {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #2563eb;
+        }
+        @keyframes toastSlideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    
+        /* Modern compact Edit Voter layout */
+        body {
+            min-height: 100vh;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #eaf1ff 0%, #f5f7fb 55%, #edf4f2 100%);
+        }
+
+        .container {
+            width: min(920px, 100%);
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 22px 26px;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 12px 36px rgba(15, 23, 42, .10);
+        }
+
+        h1 {
+            margin: 0 0 5px;
+            font-size: 25px;
+            letter-spacing: -.5px;
+            color: #0f172a;
+        }
+
+        .edit-grid {
+            display: grid;
+            grid-template-columns: .9fr 1.1fr;
+            gap: 18px;
+            margin-top: 14px;
+        }
+
+        .details-panel, .camera-panel {
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .section-heading {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1e293b;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .details-panel label, .camera-label {
+            margin-top: 13px;
+            font-size: 13px;
+        }
+
+        .camera-label span {
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        input[type="text"] {
+            padding: 10px 11px;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .current-photo, .preview {
+            width: 88px;
+            height: 88px;
+            margin-top: 7px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .camera-box {
+            margin-top: 7px;
+            padding: 11px;
+            border-radius: 10px;
+            border-color: #dbe4f0;
+        }
+
+        .camera-help, .camera-status, .muted-text {
+            font-size: 12px;
+            line-height: 1.4;
+            color: #64748b;
+        }
+
+        .camera-help {
+            margin: 0 0 6px;
+        }
+
+        #cameraVideo {
+            max-width: 100%;
+            max-height: 155px;
+            object-fit: contain;
+        }
+
+        .camera-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .camera-btn {
+            margin: 7px 0 0;
+            padding: 9px 11px;
+            font-size: 12px;
+        }
+
+        .preview {
+            width: 88px;
+            height: 88px;
+            margin-top: 8px;
+        }
+
+        .camera-status {
+            margin: 8px 0 0;
+        }
+
+        .photo-limit {
+            margin: 6px 0;
+        }
+
+        .consent-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 400;
+        }
+
+        .consent-label input {
+            margin: 2px 0 0;
+            flex-shrink: 0;
+        }
+
+        .primary-btn, .secondary-btn {
+            margin-top: 15px;
+            padding: 10px 17px;
+            font-weight: 600;
+        }
+
+        .primary-btn {
+            background: #15803d;
+        }
+
+        .primary-btn:hover {
+            background: #166534;
+        }
+
+        .secondary-btn {
+            background: #475569;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                display: block;
+                padding: 12px;
+            }
+
+            .container {
+                padding: 18px 14px;
+                margin: 8px auto;
+            }
+
+            .edit-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-height: 760px) and (min-width: 651px) {
+            body {
+                align-items: flex-start;
+            }
+
+            .container {
+                margin: 8px auto;
+                padding-top: 16px;
+                padding-bottom: 16px;
+            }
+
+            .details-panel, .camera-panel {
+                padding: 11px;
+            }
+
+            .edit-grid {
+                gap: 12px;
+                margin-top: 9px;
+            }
+
+            .details-panel label, .camera-label {
+                margin-top: 9px;
+            }
+        }
+
+    
+        /* Final compact premium card refinement */
+        body {
+            min-height: 100vh;
+            padding: 10px;
+            align-items: center;
+            background: #eef2f8;
+        }
+
+        .container {
+            width: min(780px, 100%);
+            max-width: 780px;
+            padding: 18px 22px;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, .09);
+        }
+
+        h1 {
+            font-size: 23px;
+            margin-bottom: 3px;
+            color: #172554;
+        }
+
+        .container > p {
+            margin: 5px 0;
+            font-size: 13px;
+        }
+
+        .edit-grid {
+            grid-template-columns: .85fr 1.15fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .details-panel, .camera-panel {
+            padding: 12px;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .section-heading {
+            padding-bottom: 7px;
+            font-size: 14px;
+        }
+
+        .details-panel label, .camera-label {
+            margin-top: 9px;
+            font-size: 12px;
+        }
+
+        input[type="text"] {
+            padding: 9px 10px;
+            margin-top: 5px;
+        }
+
+        .current-photo {
+            width: 72px;
+            height: 72px;
+            margin-top: 5px;
+        }
+
+        .camera-box {
+            padding: 9px;
+            margin-top: 5px;
+        }
+
+        .camera-help {
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        #cameraVideo {
+            width: 160px;
+            max-width: 100%;
+            height: 90px;
+            max-height: 90px;
+            object-fit: cover;
+            margin-top: 5px;
+            border-radius: 8px;
+        }
+
+        .camera-controls {
+            gap: 5px;
+        }
+
+        .camera-btn {
+            padding: 8px 10px;
+            margin: 5px 0 0;
+            font-size: 11px;
+            border-radius: 7px;
+        }
+
+        .preview {
+            width: 56px;
+            height: 56px;
+            margin-top: 6px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .camera-status {
+            margin: 5px 0 0;
+            font-size: 11px;
+        }
+
+        .photo-limit {
+            margin: 4px 0;
+        }
+
+        .consent-label {
+            margin-top: 7px;
+            font-size: 11px;
+        }
+
+        .primary-btn, .secondary-btn {
+            margin-top: 11px;
+            padding: 9px 15px;
+            font-size: 13px;
+            border-radius: 7px;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 8px;
+            }
+
+            .container {
+                padding: 15px 12px;
+            }
+
+            .edit-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+
+    
+        /* Colorful theme matching the Voter Profile card */
+        .container {
+            overflow: hidden;
+            border-color: #dbeafe;
+            box-shadow: 0 12px 32px rgba(30, 64, 175, .12);
+        }
+
+        .edit-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: -18px -22px 15px;
+            padding: 17px 22px;
+            color: #fff;
+            background: linear-gradient(120deg, #1e3a5f, #2563eb, #0f766e);
+        }
+
+        .edit-kicker {
+            display: inline-block;
+            margin-bottom: 5px;
+            color: #bfdbfe;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .edit-banner h1 {
+            margin: 0;
+            color: #fff;
+            font-size: 22px;
+        }
+
+        .banner-subtitle {
+            margin: 5px 0 0;
+            color: #dbeafe;
+            font-size: 11px;
+        }
+
+        .voter-id-pill {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 9px 13px;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 10px;
+            background: rgba(255,255,255,.13);
+        }
+
+        .voter-id-pill span {
+            color: #bfdbfe;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .voter-id-pill strong {
+            color: #fff;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .details-panel {
+            background: linear-gradient(145deg, #eff6ff, #ffffff 75%);
+            border-color: #bfdbfe;
+            box-shadow: inset 0 3px 0 #60a5fa;
+        }
+
+        .camera-panel {
+            background: linear-gradient(145deg, #ecfdf5, #ffffff 75%);
+            border-color: #a7f3d0;
+            box-shadow: inset 0 3px 0 #34d399;
+        }
+
+        .details-panel .section-heading {
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+
+        .camera-panel .section-heading {
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+
+        .camera-box {
+            background: #f0fdfa;
+            border-color: #99f6e4;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,.13);
+        }
+
+        .primary-btn {
+            background: linear-gradient(110deg, #2563eb, #1d4ed8);
+            box-shadow: 0 4px 10px rgba(37,99,235,.2);
+        }
+
+        .primary-btn:hover {
+            background: linear-gradient(110deg, #1d4ed8, #1e40af);
+        }
+
+        .secondary-btn {
+            background: #e0e7ff;
+            color: #3730a3;
+            border: 1px solid #c7d2fe;
+        }
+
+        .camera-btn {
+            background: #2563eb;
+            box-shadow: 0 2px 6px rgba(37,99,235,.14);
+        }
+
+        .camera-btn.capture {
+            background: #059669;
+        }
+
+        @media (max-width: 650px) {
+            .edit-banner {
+                margin: -15px -12px 13px;
+                padding: 15px 12px;
+            }
+
+            .edit-banner h1 {
+                font-size: 19px;
+            }
+
+            .voter-id-pill {
+                padding: 7px 10px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="edit-banner">
+        <div>
+            <span class="edit-kicker">VOTER MANAGEMENT</span>
+            <h1>Edit Voter Details</h1>
+            <p class="banner-subtitle">Update voter information and profile photo</p>
+        </div>
+        <div class="voter-id-pill">
+            <span>VOTER ID</span>
+            <strong>{{ voter.voter_id }}</strong>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="toast {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    <form
+        method="POST"
+        enctype="multipart/form-data">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="edit-grid">
+            <section class="details-panel">
+                <div class="section-heading">Voter Information</div>
+
+                <label>Voter Full Name</label>
+                <input
+                    type="text"
+                    name="full_name"
+                    value="{{ voter.full_name }}"
+                    maxlength="100"
+                    required
+                    pattern="[A-Za-z ]+"
+                    title="Use English letters and spaces only"
+                    oninput="this.value = this.value.replace(/[^A-Za-z ]/g, '')">
+
+                <label>Current Voter Photo</label>
+                {% if voter.face_image_path %}
+                    <img
+                        class="current-photo"
+                        src="{{ url_for('voters.voter_photo', voter_id=voter.id) }}"
+                        alt="Current voter photo">
+                {% else %}
+                    <p class="muted-text">No photo available.</p>
+                {% endif %}
+            </section>
+
+            <section class="camera-panel">
+                <div class="section-heading">Replacement Photo</div>
+                <label class="camera-label">Camera Only <span>(Optional)</span></label>
+
+                <div class="camera-box">
+                    <p class="camera-help">
+                        Use the live camera to capture a replacement photo. Gallery uploads are disabled.
+                    </p>
+
+                    <video id="cameraVideo" autoplay playsinline></video>
+                    <canvas id="cameraCanvas" style="display:none;"></canvas>
+
+                    <div class="camera-controls">
+                        <button type="button" class="camera-btn" id="startCameraBtn">
+                            Start Camera
+                        </button>
+                        <button type="button" class="camera-btn capture" id="capturePhotoBtn" disabled>
+                            Capture Photo
+                        </button>
+                        <button type="button" class="camera-btn" id="retakePhotoBtn" style="display:none;">
+                            Retake Photo
+                        </button>
+                    </div>
+
+                    <img id="preview" class="preview" alt="Captured voter photo">
+
+                    <p id="cameraStatus" class="camera-status" aria-live="polite">
+                        Camera not started. Name-only updates do not require a photo.
+                    </p>
+                </div>
+
+                <input
+                    type="file"
+                    name="face_photo"
+                    id="facePhoto"
+                    accept="image/jpeg,image/png"
+                    hidden>
+
+                <p class="muted-text photo-limit">Maximum photo size: 5 MB.</p>
+
+                <label class="consent-label">
+                    <input type="checkbox" name="photo_consent" value="yes">
+                    <span>I have permission to use this replacement photo for this demo.</span>
+                </label>
+            </section>
+        </div>
+
+
+
+
+        <button
+            type="submit"
+            class="primary-btn">
+            Save Changes
+        </button>
+
+        <a
+            href="{{ url_for('voters.voter_list') }}"
+            class="secondary-btn">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+
+<script>
+
+    function showInAppToast(message, category) {
+        const container = document.getElementById("toastContainer");
+        if (!container) return;
+
+        const toast = document.createElement("div");
+        toast.className = "toast " + (category || "info");
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(function () {
+            toast.style.opacity = "0";
+            toast.style.transition = "opacity .25s ease";
+            setTimeout(function () { toast.remove(); }, 250);
+        }, 3000);
+    }
+
+    document.querySelectorAll("#toastContainer .toast").forEach(function(toast) {
+        setTimeout(function () {
+            toast.style.opacity = "0";
+            toast.style.transition = "opacity .25s ease";
+            setTimeout(function () { toast.remove(); }, 250);
+        }, 3000);
+    });
+
+
+
+    const editForm = document.querySelector("form");
+    const photoInput = document.getElementById("facePhoto");
+    const preview = document.getElementById("preview");
+    const video = document.getElementById("cameraVideo");
+    const canvas = document.getElementById("cameraCanvas");
+    const startCameraBtn = document.getElementById("startCameraBtn");
+    const capturePhotoBtn = document.getElementById("capturePhotoBtn");
+    const retakePhotoBtn = document.getElementById("retakePhotoBtn");
+    const cameraStatus = document.getElementById("cameraStatus");
+    const consentCheckbox = document.querySelector('input[name="photo_consent"]');
+
+    let cameraStream = null;
+
+    async function stopCamera() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+        video.srcObject = null;
+        video.style.display = "none";
+        capturePhotoBtn.disabled = true;
+    }
+
+    startCameraBtn.addEventListener("click", async function () {
+        try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                throw new Error("Camera access requires HTTPS or localhost.");
+            }
+
+            await stopCamera();
+
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: "user",
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                },
+                audio: false
+            });
+
+            video.srcObject = cameraStream;
+            video.style.display = "block";
+            await video.play();
+
+            capturePhotoBtn.disabled = false;
+            cameraStatus.textContent = "Camera ready. Capture a photo when ready.";
+            startCameraBtn.textContent = "Restart Camera";
+
+        } catch (error) {
+            cameraStatus.textContent = "Camera could not be started.";
+            showInAppToast(error.message || "Unable to access camera.", "error");
+            await stopCamera();
+        }
+    });
+
+    capturePhotoBtn.addEventListener("click", function () {
+        if (!cameraStream || !video.videoWidth || !video.videoHeight) {
+            showInAppToast("Start the camera before capturing a photo.", "error");
+            return;
+        }
+
+        const scale = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight));
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+
+        const context = canvas.getContext("2d");
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(function (blob) {
+            if (!blob) {
+                showInAppToast("Photo capture failed. Please try again.", "error");
+                return;
+            }
+
+            if (blob.size > 5 * 1024 * 1024) {
+                showInAppToast("Captured photo exceeds the 5 MB limit.", "error");
+                return;
+            }
+
+            const capturedFile = new File(
+                [blob],
+                "camera_capture.jpg",
+                { type: "image/jpeg" }
+            );
+
+            const transfer = new DataTransfer();
+            transfer.items.add(capturedFile);
+            photoInput.files = transfer.files;
+
+            preview.src = URL.createObjectURL(blob);
+            preview.style.display = "block";
+            retakePhotoBtn.style.display = "inline-block";
+            capturePhotoBtn.disabled = true;
+            cameraStatus.textContent = "Photo captured successfully.";
+
+            stopCamera();
+        }, "image/jpeg", 0.90);
+    });
+
+    retakePhotoBtn.addEventListener("click", async function () {
+        photoInput.value = "";
+        preview.removeAttribute("src");
+        preview.style.display = "none";
+        retakePhotoBtn.style.display = "none";
+        cameraStatus.textContent = "Start the camera to capture a replacement photo.";
+        await stopCamera();
+        startCameraBtn.click();
+    });
+
+    editForm.addEventListener("submit", function (event) {
+        if (photoInput.files.length > 0 && !consentCheckbox.checked) {
+            event.preventDefault();
+            showInAppToast("Photo consent is required to replace the photo.", "error");
+            consentCheckbox.focus();
+        }
+    });
+
+    window.addEventListener("pagehide", stopCamera);
+
+</script>
+
+</body>
+</html>

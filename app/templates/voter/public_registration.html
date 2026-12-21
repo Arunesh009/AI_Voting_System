@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Voter Registration</title>
+    
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #172554;
+            background:
+                radial-gradient(circle at 10% 10%, #bfdbfe 0, transparent 32%),
+                radial-gradient(circle at 90% 90%, #e9d5ff 0, transparent 30%),
+                linear-gradient(135deg, #eff6ff, #f8fafc 55%, #f5f3ff);
+        }
+
+.container {
+            width: calc(100% - 28px);
+            max-width: 420px;
+            margin: 22px auto;
+            padding: 20px;
+            background: linear-gradient(145deg, #ffffff, #f5f3ff);
+            border: 1px solid #c7d2fe;
+            border-top: 5px solid #6366f1;
+            border-radius: 19px;
+            box-shadow: 0 14px 38px rgba(79, 70, 229, .16);
+        }
+
+        h1 {
+            margin: 0 0 15px;
+            text-align: center;
+            color: #4338ca;
+            font-size: 25px;
+            letter-spacing: -.5px;
+        }
+
+        .intro { display: none; }
+
+        label {
+            display: block;
+            margin: 12px 0 7px;
+            font-weight: 700;
+            color: #3730a3;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #c7d2fe;
+            border-radius: 10px;
+            background: #f8faff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #6366f1;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99,102,241,.12);
+        }
+
+        button, .home-link {
+            display: inline-block;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: white;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            margin: 7px 5px 7px 0;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        button:hover:not(:disabled), .home-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(37,99,235,.2);
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            background: #475569;
+        }
+
+        .camera-wrap {
+            display: none;
+            max-width: 100%;
+            margin: 16px auto;
+            padding: 6px;
+            background: #0f172a;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .camera-stage {
+            position: relative;
+            width: 100%;
+            line-height: 0;
+        }
+
+        video {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 11px;
+        }
+
+        #faceOverlay {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        #preview {
+            display: block;
+            visibility: hidden;
+            width: 60px;
+            height: 75px;
+            object-fit: cover;
+            margin: 12px auto;
+            border: 3px solid #6366f1;
+            border-radius: 9px;
+            box-shadow: 0 5px 14px rgba(79,70,229,.18);
+        }
+
+        #status {
+            min-height: 24px;
+            color: #475569;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .notice { display: none; }
+
+        .camera-open-btn {
+            width: 100%;
+            margin: 5px 0 12px;
+            padding: 14px;
+            border-radius: 12px;
+            background: linear-gradient(110deg, #0891b2, #4f46e5, #7c3aed);
+            box-shadow: 0 8px 18px rgba(79,70,229,.2);
+            font-size: 15px;
+        }
+
+        .photo-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .photo-actions button {
+            flex: 1;
+            margin: 0;
+        }
+
+        .camera-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            padding: 18px;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, .78);
+            backdrop-filter: blur(6px);
+        }
+
+        .camera-dialog {
+            width: min(100%, 520px);
+            max-height: 94vh;
+            overflow-y: auto;
+            padding: 17px;
+            border: 1px solid #c7d2fe;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #ffffff, #eef2ff);
+            box-shadow: 0 25px 80px rgba(0,0,0,.35);
+        }
+
+        @keyframes cameraPop {
+            from { opacity: 0; transform: translateY(12px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .camera-dialog h2 {
+            margin: 0 0 7px;
+            color: #312e81;
+            text-align: center;
+            font-size: 21px;
+        }
+
+        .camera-dialog .camera-help {
+            margin: 0 0 14px;
+            color: #64748b;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .camera-wrap {
+            display: block;
+            max-width: 100%;
+            margin: 12px auto;
+            padding: 5px;
+            background: #0f172a;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .camera-dialog .camera-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .camera-dialog .camera-actions button {
+            flex: 1;
+            margin: 0;
+        }
+
+        .camera-dialog #capturePhoto {
+            background: linear-gradient(110deg, #059669, #0d9488);
+        }
+
+        .camera-dialog #cancelCamera {
+            background: #475569;
+        }
+
+        .photo-ready {
+            padding: 10px 13px;
+            margin: 12px 0;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            background: #ecfdf5;
+            color: #047857;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: calc(100% - 20px);
+                margin: 18px auto;
+                padding: 22px 17px;
+                border-radius: 18px;
+            }
+            .camera-dialog { padding: 16px; }
+            .camera-modal { padding: 10px; }
+            .photo-actions { flex-direction: column; }
+        }
+
+        .flash {
+            position: relative;
+            padding: 15px 18px;
+            border-radius: 12px;
+            margin: 14px 0 22px;
+            font-weight: 600;
+            line-height: 1.5;
+            animation: flashIn .35s ease;
+            transition: opacity .45s ease, transform .45s ease;
+        }
+
+        .flash.success {
+            background: #ecfdf5;
+            color: #166534;
+            border: 1px solid #a7f3d0;
+        }
+
+        .flash.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .flash.fade-out {
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+        }
+
+        @keyframes flashIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .consent {
+            display: flex;
+            gap: 9px;
+            align-items: flex-start;
+            padding: 11px;
+            border: 1px solid #c7d2fe;
+            border-radius: 10px;
+            background: #eef2ff;
+            color: #3730a3;
+            line-height: 1.45;
+            font-size: 12px;
+        }
+
+        .consent input {
+            margin-top: 4px;
+            width: 17px;
+            height: 17px;
+            accent-color: #4f46e5;
+            flex-shrink: 0;
+        }
+
+        .submit {
+            width: 100%;
+            margin-top: 14px;
+            padding: 13px;
+            font-size: 14px;
+            background: linear-gradient(110deg, #2563eb, #7c3aed, #c026d3);
+            box-shadow: 0 7px 16px rgba(99,102,241,.2);
+        }
+
+        .small {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.65;
+        }
+
+        .home-link {
+            margin: 20px 0 0;
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .site-header {
+            width: 100%;
+            background: linear-gradient(110deg, #0f172a, #1e3a8a);
+            color: white;
+            box-shadow: 0 5px 22px rgba(15, 23, 42, .16);
+        }
+
+        .header-inner {
+            max-width: 1100px;
+            min-height: 76px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: rgba(255,255,255,.14);
+            border: 1px solid rgba(255,255,255,.2);
+            font-size: 21px;
+        }
+
+        .header-home {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 10px 15px;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 9px;
+            transition: background .2s;
+        }
+
+        .header-home:hover {
+            background: rgba(255,255,255,.14);
+        }
+
+        .site-footer {
+            margin-top: auto;
+            padding: 12px;
+            background: #172554;
+            color: #cbd5e1;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .site-footer strong {
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .header-inner { padding: 12px 16px; }
+            .brand { font-size: 15px; }
+            .brand-mark { width: 36px; height: 36px; }
+            .header-home { padding: 9px 11px; }
+            button { margin-right: 3px; }
+        }
+    
+/* Compact photo row */
+.photo-preview-row {
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0;
+}
+.photo-preview-row label { margin: 0; flex: 1; }
+#preview {
+    display: none;
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+    object-fit: cover;
+    margin: 0;
+    border-radius: 7px;
+    border: 2px solid #6366f1;
+}
+.photo-control-row {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.photo-control-row button { margin: 0; }
+
+
+/* Two-card registration layout */
+.registration-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
+}
+
+.details-card,
+.photo-card {
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #c7d2fe;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #ffffff, #eef2ff);
+    box-shadow: 0 5px 14px rgba(79, 70, 229, .08);
+}
+
+.section-title {
+    margin: 0 0 12px;
+    color: #4338ca;
+    font-size: 16px;
+    text-align: center;
+}
+
+.details-card label:not(.consent) {
+    margin-top: 7px;
+}
+
+.details-card input[type="text"] {
+    padding: 10px;
+}
+
+.photo-launch-area {
+    margin-bottom: 12px;
+}
+
+.photo-launch-area label {
+    margin-bottom: 5px;
+}
+
+.photo-launch-area .camera-open-btn {
+    margin: 0;
+    padding: 11px 8px;
+    font-size: 13px;
+}
+
+.consent {
+    margin-top: 12px;
+    padding: 9px;
+    font-size: 11px;
+}
+
+.photo-card {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.has-captured-photo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.has-captured-photo .photo-card {
+    display: flex;
+}
+
+.has-captured-photo .photo-launch-area {
+    display: none;
+}
+
+.photo-preview-box {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 5px 0 12px;
+}
+
+#preview {
+    display: none;
+    visibility: visible;
+    width: 92px;
+    height: 92px;
+    margin: 0;
+    object-fit: cover;
+    border: 3px solid #6366f1;
+    border-radius: 9px;
+    box-shadow: 0 5px 14px rgba(79, 70, 229, .15);
+}
+
+.photo-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.photo-actions button {
+    width: 100%;
+    margin: 0;
+    padding: 10px 5px;
+    font-size: 12px;
+}
+
+.photo-actions .submit {
+    margin: 0;
+    font-size: 12px;
+}
+
+#status {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .has-captured-photo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .photo-card {
+        min-height: 190px;
+    }
+}
+
+
+/* Main card expands into two equal square cards after photo capture */
+.registration-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+}
+
+.details-card,
+.photo-card {
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+    min-height: 360px;
+    padding: 18px;
+    border: 1px solid #c7d2fe;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #ffffff, #eef2ff);
+    box-shadow: 0 7px 20px rgba(79, 70, 229, .10);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.photo-card {
+    display: none;
+    align-items: center;
+}
+
+.container.has-captured-photo {
+    width: calc(100% - 32px);
+    max-width: 880px;
+}
+
+.container.has-captured-photo .registration-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.container.has-captured-photo .details-card,
+.container.has-captured-photo .photo-card {
+    aspect-ratio: 1 / 1;
+}
+
+.details-card .section-title,
+.photo-card .section-title {
+    margin: 0 0 12px;
+    color: #3730a3;
+    text-align: center;
+    font-size: 19px;
+}
+
+.details-card input[type="text"] {
+    padding: 10px;
+}
+
+.registration-info {
+    display: grid;
+    gap: 7px;
+    margin: 10px 0;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border: 1px solid #e0e7ff;
+    border-radius: 9px;
+    background: #f8faff;
+    color: #475569;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.info-item strong {
+    color: #3730a3;
+}
+
+.info-icon {
+    font-size: 19px;
+}
+
+.photo-card .photo-preview-box {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 8px 0;
+}
+
+.photo-card #preview {
+    display: block;
+    visibility: visible;
+    width: min(100%, 235px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    margin: 0;
+    border: 3px solid #6366f1;
+    border-radius: 12px;
+}
+
+.photo-card .photo-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.photo-card .photo-actions button {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    padding: 10px 4px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+    .container.has-captured-photo {
+        width: calc(100% - 20px);
+    }
+
+    .container.has-captured-photo .registration-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .details-card,
+    .photo-card {
+        aspect-ratio: auto;
+        min-height: 360px;
+    }
+
+    .photo-card #preview {
+        width: min(100%, 235px);
+    }
+}
+
+
+/* Registration card spacing and text containment fixes */
+.container > h1 {
+    margin: 0 0 20px !important;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.registration-layout {
+    margin-top: 8px;
+}
+
+.details-card {
+    justify-content: flex-start !important;
+    gap: 8px;
+    overflow: hidden;
+}
+
+.details-card .section-title {
+    position: static;
+    display: block;
+    width: 100%;
+    margin: 0 0 10px !important;
+    padding: 0;
+    line-height: 1.3;
+}
+
+.details-card .consent {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 8px;
+    flex-shrink: 0;
+    align-items: flex-start;
+}
+
+.details-card .consent span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.4;
+}
+
+.site-footer strong {
+    display: none;
+}
+
+
+/* Compact outer and inner registration cards */
+.container {
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+}
+
+.container.has-captured-photo {
+    padding: 14px !important;
+}
+
+.details-card,
+.photo-card {
+    min-height: 0 !important;
+    aspect-ratio: 1 / 0.88 !important;
+    padding: 13px !important;
+    justify-content: center;
+}
+
+.details-card .section-title,
+.photo-card .section-title {
+    margin-bottom: 8px !important;
+}
+
+.details-card {
+    gap: 5px !important;
+}
+
+.details-card .consent {
+    margin-top: 5px !important;
+    padding: 7px !important;
+}
+
+.photo-card .photo-preview-box {
+    margin: 5px 0 !important;
+}
+
+.photo-card #preview {
+    width: min(100%, 205px) !important;
+    max-height: 205px !important;
+}
+
+.photo-card .photo-actions {
+    margin-top: 7px !important;
+}
+
+@media (max-width: 650px) {
+    .details-card,
+    .photo-card {
+        aspect-ratio: auto !important;
+        min-height: 0 !important;
+        padding: 14px !important;
+    }
+}
+
+</style>
+
+</head>
+<body>
+<header class="site-header">
+    <div class="header-inner">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">&#10003;</span>
+            <span>AI Voting System</span>
+        </div>
+        <a class="header-home" href="{{ url_for('home') }}">Home</a>
+    </div>
+</header>
+
+<div class="container">
+    <h1>Public Voter Registration</h1>
+    
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form id="registrationForm"
+          method="POST"
+          action="{{ url_for('public_registration.register') }}"
+          enctype="multipart/form-data">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="registration-layout" id="registrationLayout">
+
+            <section class="details-card">
+                <h2 class="section-title">Voter Details</h2>
+
+                <label for="full_name">Full Name</label>
+                <input
+                    id="full_name"
+                    name="full_name"
+                    type="text"
+                    maxlength="100"
+                    pattern="[A-Za-z ]+"
+                    title="English letters and spaces only"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+                <div class="registration-info">
+                    <div class="info-item">
+                        <span class="info-icon">&#128247;</span>
+                        <span><strong>Photo Verification</strong><br>Required for this demo</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">&#128274;</span>
+                        <span><strong>Review Process</strong><br>Admin approval required</span>
+                    </div>
+                </div>
+
+                <div class="photo-launch-area" id="photoLaunchArea">
+                    <label>Face Photo</label>
+                    <button type="button" id="openCamera" class="camera-open-btn">
+                        &#128247; Open Camera
+                    </button>
+                </div>
+
+                <label class="consent">
+                    <input type="checkbox" name="photo_consent"
+                           value="yes" required>
+                    <span>
+                        I accept the use of this face photo for registration
+                        review and verification through this educational demo.
+                    </span>
+                </label>
+            </section>
+
+            <section class="photo-card" id="photoCard">
+                <h2 class="section-title">Your Photo</h2>
+
+                <div class="photo-preview-box">
+                    <img id="preview" alt="Registration photo preview">
+                </div>
+
+                <div class="photo-actions">
+                    <button type="button" id="retakePhoto" class="secondary"
+                            style="display:none">
+                        Retake Photo
+                    </button>
+
+                    <button type="submit" class="submit" disabled>
+                        Submit Request
+                    </button>
+                </div>
+            </section>
+
+        </div>
+
+        <input
+            id="facePhoto"
+            name="face_photo"
+            type="file"
+            accept="image/*"
+            style="display:none"
+        >
+
+        <div class="camera-modal" id="cameraModal" role="dialog"
+             aria-modal="true" aria-labelledby="cameraTitle">
+            <div class="camera-dialog">
+                <h2 id="cameraTitle">Face Photo Capture</h2>
+                <p class="camera-help">Keep your face centered.</p>
+
+                <div class="camera-wrap" id="cameraWrap">
+                    <div class="camera-stage">
+                        <video id="cameraVideo" autoplay muted playsinline></video>
+                        <canvas id="faceOverlay" aria-hidden="true"></canvas>
+                    </div>
+                </div>
+
+                <p id="cameraStatus" class="small" role="status"
+                   style="text-align:center">
+                    Starting camera...
+                </p>
+
+                <div class="camera-actions">
+                    <button type="button" id="capturePhoto" disabled>
+                        Capture Photo
+                    </button>
+                    <button type="button" id="cancelCamera">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <p id="status" role="status">
+            Open the camera to capture your registration photo.
+        </p>
+
+    </form>
+
+    
+</div>
+
+<footer class="site-footer">
+    <br>
+    Educational Demo Project &bull; Not an Official Government Election Service
+    <br>
+    &copy; 2026 AI Voting System. All rights reserved.
+</footer>
+
+<script>
+const csrfToken = {{ csrf_token | tojson }};
+const detectUrl = {{ url_for('public_registration.detect_face') | tojson }};
+
+const video = document.getElementById("cameraVideo");
+const cameraWrap = document.getElementById("cameraWrap");
+const preview = document.getElementById("preview");
+const statusText = document.getElementById("status");
+const cameraStatus = document.getElementById("cameraStatus");
+const cameraModal = document.getElementById("cameraModal");
+const openButton = document.getElementById("openCamera");
+const captureButton = document.getElementById("capturePhoto");
+const cancelCameraButton = document.getElementById("cancelCamera");
+const retakeButton = document.getElementById("retakePhoto");
+const submitButton = document.querySelector(".submit");
+const registrationCard = document.querySelector(".container");
+const registrationLayout = document.getElementById("registrationLayout");
+const photoCard = document.getElementById("photoCard");
+const photoLaunchArea = document.getElementById("photoLaunchArea");
+const overlay = document.getElementById("faceOverlay");
+const facePhoto = document.getElementById("facePhoto");
+
+submitButton.disabled = true;
+
+let cameraStream = null;
+let detectionTimer = null;
+let detectionBusy = false;
+let faceIsValid = false;
+let previewUrl = null;
+
+function stopCamera() {
+    if (detectionTimer) {
+        clearInterval(detectionTimer);
+        detectionTimer = null;
+    }
+
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+
+    video.srcObject = null;
+    cameraWrap.style.display = "none";
+    cameraModal.style.display = "none";
+    const overlayContext = overlay.getContext("2d");
+    overlayContext.clearRect(0, 0, overlay.width, overlay.height);
+    faceIsValid = false;
+    captureButton.disabled = true;
+}
+
+function clearPreview() {
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    preview.removeAttribute("src");
+    preview.style.display = "none";
+    preview.style.visibility = "hidden";
+    facePhoto.value = "";
+    submitButton.disabled = true;
+
+    registrationLayout.classList.remove("has-captured-photo");
+    registrationCard.classList.remove("has-captured-photo");
+    photoCard.style.display = "none";
+    photoLaunchArea.style.display = "block";
+    openButton.style.display = "inline-block";
+    retakeButton.style.display = "none";
+
+    statusText.style.display = "none";
+    statusText.textContent = "";
+}
+
+function showPreview(file) {
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+    }
+
+    previewUrl = URL.createObjectURL(file);
+    preview.src = previewUrl;
+    preview.style.display = "block";
+    preview.style.visibility = "visible";
+}
+
+function drawFaceBox(result) {
+    const context = overlay.getContext("2d");
+
+    if (!result.face_box || !result.success ||
+        !video.videoWidth || !video.videoHeight) {
+        context.clearRect(0, 0, overlay.width, overlay.height);
+        return;
+    }
+
+    overlay.width = video.videoWidth;
+    overlay.height = video.videoHeight;
+
+    const [x, y, width, height] = result.face_box;
+
+    context.clearRect(0, 0, overlay.width, overlay.height);
+    context.strokeStyle = "#22c55e";
+    context.lineWidth = Math.max(3, video.videoWidth * 0.004);
+    context.shadowColor = "rgba(34, 197, 94, 0.35)";
+    context.shadowBlur = 8;
+    context.strokeRect(x, y, width, height);
+    context.shadowBlur = 0;
+}
+
+async function checkCurrentFrame() {
+    if (!cameraStream || detectionBusy || video.readyState < 2) {
+        return;
+    }
+
+    detectionBusy = true;
+
+    try {
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        canvas.getContext("2d").drawImage(video, 0, 0);
+
+        const blob = await new Promise(resolve =>
+            canvas.toBlob(resolve, "image/jpeg", 0.7)
+        );
+
+        if (!blob) {
+            throw new Error("Could not capture camera frame.");
+        }
+
+        const formData = new FormData();
+        formData.append("frame", blob, "camera-frame.jpg");
+
+        const response = await fetch(detectUrl, {
+            method: "POST",
+            body: formData,
+            headers: { "X-CSRF-Token": csrfToken },
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+        drawFaceBox(result);
+
+        if (!response.ok) {
+            throw new Error(result.message || "Face detection failed.");
+        }
+
+        faceIsValid = result.success === true;
+        captureButton.disabled = !faceIsValid;
+
+        cameraStatus.textContent = result.message;
+        cameraStatus.style.color = faceIsValid ? "#059669" : "#dc2626";
+
+    } catch (error) {
+        const context = overlay.getContext("2d");
+        context.clearRect(0, 0, overlay.width, overlay.height);
+        faceIsValid = false;
+        captureButton.disabled = true;
+        cameraStatus.textContent = error.message || "Face detection unavailable.";
+        cameraStatus.style.color = "#dc2626";
+
+    } finally {
+        detectionBusy = false;
+    }
+}
+
+openButton.addEventListener("click", async () => {
+    try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Camera needs localhost or a secure connection.");
+        }
+
+        stopCamera();
+        clearPreview();
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user",
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            },
+            audio: false
+        });
+
+        video.srcObject = cameraStream;
+        await video.play();
+
+        cameraWrap.style.display = "block";
+        cameraModal.style.display = "flex";
+        captureButton.disabled = true;
+        cameraStatus.textContent = "Checking face...";
+        cameraStatus.style.color = "#475569";
+        detectionTimer = setInterval(checkCurrentFrame, 700);
+
+    } catch (error) {
+        stopCamera();
+        statusText.textContent = error.message || "Unable to open camera.";
+        statusText.style.color = "#dc2626";
+    }
+});
+
+captureButton.addEventListener("click", () => {
+    if (!faceIsValid || !cameraStream) {
+        return;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    canvas.getContext("2d").drawImage(video, 0, 0);
+
+    canvas.toBlob(blob => {
+        if (!blob) {
+            statusText.textContent = "Photo capture failed.";
+            return;
+        }
+
+        const capturedFile = new File(
+            [blob],
+            "registration-photo.jpg",
+            { type: "image/jpeg" }
+        );
+
+        const transfer = new DataTransfer();
+        transfer.items.add(capturedFile);
+        facePhoto.files = transfer.files;
+
+        showPreview(capturedFile);
+
+        stopCamera();
+
+        registrationLayout.classList.add("has-captured-photo");
+        registrationCard.classList.add("has-captured-photo");
+        photoCard.style.display = "flex";
+        photoLaunchArea.style.display = "none";
+
+        openButton.style.display = "none";
+        retakeButton.style.display = "inline-block";
+        submitButton.disabled = false;
+
+        statusText.textContent = "";
+        statusText.style.display = "none";
+
+    }, "image/jpeg", 0.9);
+});
+
+retakeButton.addEventListener("click", () => {
+    stopCamera();
+    clearPreview();
+    openButton.style.display = "inline-block";
+    retakeButton.style.display = "none";
+    openButton.click();
+});
+
+cancelCameraButton.addEventListener("click", () => {
+    stopCamera();
+    statusText.textContent = facePhoto.files.length
+        ? "Your previously captured photo is ready."
+        : "Camera closed. Open the camera when you are ready.";
+    statusText.style.color = "#475569";
+});
+
+cameraModal.addEventListener("click", event => {
+    if (event.target === cameraModal) {
+        cancelCameraButton.click();
+    }
+});
+
+document.getElementById("registrationForm").addEventListener("submit", event => {
+    if (!facePhoto.files.length) {
+        event.preventDefault();
+        statusText.textContent = "Please capture a photo first.";
+        statusText.style.color = "#dc2626";
+        return;
+    }
+
+    stopCamera();
+});
+
+
+document.querySelectorAll(".flash").forEach(message => {
+    window.setTimeout(() => {
+        message.classList.add("fade-out");
+        window.setTimeout(() => message.remove(), 500);
+    }, 5000);
+});
+
+window.addEventListener("beforeunload", stopCamera);
+</script>
+</body>
+</html>

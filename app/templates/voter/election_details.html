@@ -1,0 +1,869 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Details | AI Voting System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f3f7fc;
+            color: #172b4d;
+        }
+
+        header {
+            background: #101c3d;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: #42e8c5;
+        }
+
+        .portal-label {
+            background: rgba(66,232,197,0.13);
+            color: #42e8c5;
+            padding: 9px 17px;
+            border: 1px solid rgba(66,232,197,0.3);
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #14264d, #087e8b);
+            color: white;
+            padding: 45px 7%;
+        }
+
+        .hero-content {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .hero-tag {
+            color: #42e8c5;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 {
+            font-size: clamp(27px, 4vw, 38px);
+            margin-bottom: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .hero p {
+            color: #d7e8f4;
+            line-height: 1.8;
+            max-width: 700px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 38px auto;
+            padding: 0 22px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 28px;
+            color: #087e8b;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .back-button:hover {
+            color: #101c3d;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .section-heading h2 {
+            color: #14264d;
+            font-size: 25px;
+        }
+
+        .count {
+            background: #e0faf4;
+            color: #087e70;
+            padding: 9px 15px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .candidate-card {
+            background: white;
+            padding: 27px;
+            border-radius: 17px;
+            border: 1px solid #e5ebf3;
+            box-shadow: 0 7px 25px rgba(20,38,77,0.06);
+            transition: 0.25s;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 13px 30px rgba(20,38,77,0.12);
+        }
+
+        .candidate-number {
+            color: #087e8b;
+            background: #e8f6f8;
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 17px;
+        }
+
+        .candidate-card h3 {
+            color: #14264d;
+            font-size: 21px;
+            margin-bottom: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .party {
+            display: inline-block;
+            color: #087e70;
+            background: #e0faf4;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .details {
+            color: #68788f;
+            font-size: 14px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-card {
+            background: white;
+            padding: 55px 20px;
+            text-align: center;
+            border-radius: 17px;
+            border: 1px solid #e5ebf3;
+            box-shadow: 0 7px 25px rgba(20,38,77,0.05);
+        }
+
+        .empty-card h2 {
+            color: #14264d;
+            margin-bottom: 12px;
+        }
+
+        .empty-card p {
+            color: #68788f;
+            line-height: 1.7;
+        }
+
+        .notice {
+            margin-top: 30px;
+            padding: 17px;
+            background: #eaf4fb;
+            color: #526981;
+            border-left: 4px solid #087e8b;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        footer {
+            margin-top: 65px;
+            background: #101c3d;
+            color: #c7d4e5;
+            text-align: center;
+            padding: 27px 15px;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        footer strong {
+            color: #42e8c5;
+        }
+
+        .candidate-option {
+            display: block;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .candidate-radio {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .candidate-option:has(.candidate-radio:checked) {
+            border: 2px solid #087e8b;
+            background: #f0fffb;
+            box-shadow: 0 10px 30px rgba(8,126,139,0.16);
+            transform: translateY(-4px);
+        }
+
+        .candidate-option:has(.candidate-radio:focus-visible) {
+            outline: 3px solid #42e8c5;
+            outline-offset: 3px;
+        }
+
+        .selection-indicator {
+            margin-top: 20px;
+            padding: 10px;
+            text-align: center;
+            border-radius: 9px;
+            background: #edf3f8;
+            color: #526981;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .candidate-option:has(.candidate-radio:checked) .selection-indicator {
+            background: #087e8b;
+            color: white;
+        }
+
+        .vote-actions {
+            margin-top: 28px;
+            padding: 24px;
+            background: white;
+            border: 1px solid #e5ebf3;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .vote-actions p {
+            color: #68788f;
+            margin-bottom: 17px;
+            font-size: 14px;
+        }
+
+        .submit-vote {
+            border: none;
+            border-radius: 10px;
+            padding: 15px 28px;
+            background: linear-gradient(120deg, #087e8b, #075c70);
+            color: white;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-vote:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(8,126,139,0.2);
+        }
+
+        .vote-message {
+            margin-bottom: 20px;
+            padding: 15px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .vote-message.success {
+            color: #087e70;
+            background: #e0faf4;
+            border: 1px solid #b8eee0;
+        }
+
+        .vote-message.error {
+            color: #a12b36;
+            background: #fff0f0;
+            border: 1px solid #f3caca;
+        }
+
+        .vote-message.info {
+            color: #245b80;
+            background: #eaf4fb;
+            border: 1px solid #c9e3f5;
+        }
+
+        .already-voted-banner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 25px;
+            padding: 22px;
+            border: 1px solid #a8ead9;
+            border-radius: 16px;
+            background: linear-gradient(120deg, #e9fff7, #f5fffc);
+            color: #075f54;
+        }
+
+        .voted-icon {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #087e70;
+            color: white;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .already-voted-banner h2 {
+            margin: 0 0 6px;
+            font-size: 17px;
+        }
+
+        .already-voted-banner p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .voted-status {
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .vote-selection-error {
+            display: none;
+            margin: 12px 0;
+            color: #b42335;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .vote-selection-error.show {
+            display: block;
+        }
+
+        .vote-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(5, 15, 35, 0.78);
+            backdrop-filter: blur(8px);
+        }
+
+        .vote-modal.active {
+            display: flex;
+            animation: modalFade 0.22s ease;
+        }
+
+        .vote-modal-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 30px;
+            border-radius: 22px;
+            background: #ffffff;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+            animation: modalRise 0.28s ease;
+            text-align: center;
+        }
+
+        .vote-modal-icon {
+            display: grid;
+            place-items: center;
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 18px;
+            border-radius: 20px;
+            background: #e1faf3;
+            color: #087e70;
+            font-size: 32px;
+        }
+
+        .vote-modal-card h2 {
+            margin: 0 0 9px;
+            color: #122447;
+            font-size: 24px;
+        }
+
+        .vote-modal-subtitle {
+            margin: 0 0 22px;
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .vote-modal-candidate {
+            padding: 19px;
+            margin-bottom: 20px;
+            border: 1px solid #dce9ef;
+            border-radius: 14px;
+            background: #f4fafb;
+        }
+
+        .vote-modal-candidate small {
+            display: block;
+            margin-bottom: 8px;
+            color: #73849a;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .vote-modal-candidate strong {
+            display: block;
+            color: #14264d;
+            font-size: 20px;
+        }
+
+        .vote-modal-candidate span {
+            display: block;
+            margin-top: 5px;
+            color: #087e8b;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .vote-modal-warning {
+            margin-bottom: 22px;
+            color: #9a5a19;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .vote-modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .vote-modal-actions button {
+            flex: 1;
+            min-height: 48px;
+            border: none;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .vote-cancel {
+            background: #edf1f6;
+            color: #40516b;
+        }
+
+        .vote-confirm {
+            background: linear-gradient(120deg, #087e8b, #075c70);
+            color: white;
+        }
+
+        .vote-confirm:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .vote-spinner {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            margin-right: 8px;
+            vertical-align: middle;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: voteSpin 0.7s linear infinite;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes modalRise {
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes voteSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media(max-width: 520px) {
+            .already-voted-banner {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .voted-status {
+                width: 100%;
+                margin-left: 64px;
+            }
+
+            .vote-modal-card {
+                padding: 23px 18px;
+            }
+        }
+
+        @media(max-width: 700px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .logo {
+                font-size: 19px;
+            }
+
+            .hero {
+                padding: 38px 6%;
+            }
+
+            .candidate-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin: 30px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">AI <span>VOTING</span> SYSTEM</div>
+    <div class="portal-label">VOTER PORTAL</div>
+</header>
+
+{% if election %}
+
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-tag">ELECTION INFORMATION</div>
+
+        <h1>{{ election.election_name }}</h1>
+
+        <p>
+            {{ election.description or "Explore the candidates participating in this election." }}
+        </p>
+    </div>
+</section>
+
+<main class="container">
+
+    <a href="{{ url_for('voter_home') }}" class="back-button">
+        ← Back to Running Elections
+    </a>
+
+    <div class="section-heading">
+        <h2>Participating Candidates</h2>
+
+        <div class="count">
+            {{ candidates|length }} Candidates
+        </div>
+    </div>
+
+    {% if vote_message %}
+    <div class="vote-message {{ vote_message_type }}">
+        {{ vote_message }}
+    </div>
+    {% endif %}
+
+    {% if already_voted %}
+    <div class="already-voted-banner">
+        <div class="voted-icon">&#10003;</div>
+        <div>
+            <h2>Your Vote Has Already Been Submitted!</h2>
+            <p>
+                You have already participated in this election.
+                You cannot vote again.
+            </p>
+        </div>
+        <div class="voted-status">VOTE RECORDED</div>
+    </div>
+    {% endif %}
+
+    {% if candidates %}
+
+        {% if not already_voted %}
+        <form
+            id="voteForm"
+            novalidate
+            method="POST"
+            action="{{ url_for('submit_vote', election_id=election.id) }}"
+        >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="request_id" value="{{ request_id }}">
+        {% endif %}
+
+        <div class="candidate-grid">
+
+            {% for candidate in candidates %}
+
+                {% if not already_voted %}
+                <label
+                    class="candidate-card candidate-option"
+                    for="candidate-{{ candidate.id }}"
+                >
+                    <input
+                        class="candidate-radio"
+                        type="radio"
+                        id="candidate-{{ candidate.id }}"
+                        name="candidate_id"
+                        value="{{ candidate.id }}"
+                        required
+                    >
+                {% else %}
+                <div class="candidate-card">
+                {% endif %}
+
+                    <div class="candidate-number">
+                        CANDIDATE {{ loop.index }}
+                    </div>
+
+                    <h3>{{ candidate.candidate_name }}</h3>
+
+                    <div class="party">
+                        {{ candidate.party_name }}
+                    </div>
+
+                    <p class="details">
+                        {{ candidate.details or "No additional information available." }}
+                    </p>
+
+                    {% if not already_voted %}
+                    <div class="selection-indicator">
+                        SELECT THIS CANDIDATE
+                    </div>
+                    {% endif %}
+
+                {% if not already_voted %}
+                </label>
+                {% else %}
+                </div>
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+        {% if not already_voted %}
+        <div class="vote-actions">
+            <p>Please select one candidate before submitting your vote.</p>
+            <div id="voteSelectionError" class="vote-selection-error">
+                Please select a candidate first.
+            </div>
+
+            <button type="submit" class="submit-vote">
+                CONFIRM & SUBMIT VOTE
+            </button>
+        </div>
+        </form>
+        {% endif %}
+
+    {% else %}
+
+    <div class="empty-card">
+        <h2>No Candidates Available</h2>
+        <p>
+            No candidates have been added to this election yet.
+            Please check again later.
+        </p>
+    </div>
+
+    {% endif %}
+
+    <div class="notice">
+        <strong>Information:</strong>
+        This page displays candidate information for the selected running election.
+    </div>
+
+</main>
+
+{% else %}
+
+<main class="container">
+    <div class="empty-card">
+        <h2>Election Not Available</h2>
+        <p>
+            This election does not exist or is no longer running.
+        </p>
+
+        <a href="{{ url_for('voter_home') }}" class="back-button">
+            ← Back to Running Elections
+        </a>
+    </div>
+</main>
+
+{% endif %}
+
+<footer>
+    <div>AI Voting System | Voter Portal</div>
+    <div>Designed & Developed by <strong>Arunesh</strong></div>
+    <div>© 2026 Arunesh. All Rights Reserved.</div>
+</footer>
+
+<div class="vote-modal" id="voteModal" aria-hidden="true">
+    <div class="vote-modal-card" role="dialog" aria-modal="true"
+         aria-labelledby="voteModalTitle">
+
+        <div class="vote-modal-icon">&#10003;</div>
+
+        <h2 id="voteModalTitle">Confirm Your Vote</h2>
+
+        <p class="vote-modal-subtitle">
+            Please review your selected candidate before continuing.
+        </p>
+
+        <div class="vote-modal-candidate">
+            <small>YOUR SELECTED CANDIDATE</small>
+            <strong id="modalCandidateName">Candidate</strong>
+            <span id="modalPartyName">Party</span>
+        </div>
+
+        <div class="vote-modal-warning">
+            Important: You can submit your vote only once in this election.
+        </div>
+
+        <div class="vote-modal-actions">
+            <button type="button" class="vote-cancel" id="voteCancelButton">
+                GO BACK
+            </button>
+
+            <button type="button" class="vote-confirm" id="voteConfirmButton">
+                CONFIRM VOTE
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const voteForm = document.getElementById("voteForm");
+    const voteModal = document.getElementById("voteModal");
+    const voteCancelButton = document.getElementById("voteCancelButton");
+    const voteConfirmButton = document.getElementById("voteConfirmButton");
+    const selectionError = document.getElementById("voteSelectionError");
+
+    function closeVoteModal() {
+        if (!voteModal) return;
+
+        voteModal.classList.remove("active");
+        voteModal.setAttribute("aria-hidden", "true");
+    }
+
+    if (voteForm && voteModal) {
+
+        voteForm.addEventListener("submit", function (event) {
+
+            if (voteForm.dataset.confirmed === "true") {
+                return;
+            }
+
+            event.preventDefault();
+
+            const selected = voteForm.querySelector(
+                'input[name="candidate_id"]:checked'
+            );
+
+            if (!selected) {
+                if (selectionError) {
+                    selectionError.classList.add("show");
+                }
+                return;
+            }
+
+            if (selectionError) {
+                selectionError.classList.remove("show");
+            }
+
+            const candidateCard = selected.closest(".candidate-option");
+
+            const candidateName = candidateCard.querySelector("h3");
+            const partyName = candidateCard.querySelector(".party");
+
+            document.getElementById("modalCandidateName").textContent =
+                candidateName ? candidateName.textContent.trim() : "Selected candidate";
+
+            document.getElementById("modalPartyName").textContent =
+                partyName ? partyName.textContent.trim() : "";
+
+            voteModal.classList.add("active");
+            voteModal.setAttribute("aria-hidden", "false");
+        });
+
+        voteForm.addEventListener("change", function () {
+            if (selectionError) {
+                selectionError.classList.remove("show");
+            }
+        });
+
+        voteCancelButton.addEventListener("click", closeVoteModal);
+
+        voteModal.addEventListener("click", function (event) {
+            if (event.target === voteModal) {
+                closeVoteModal();
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && voteModal.classList.contains("active")) {
+                closeVoteModal();
+            }
+        });
+
+        voteConfirmButton.addEventListener("click", function () {
+
+            voteForm.dataset.confirmed = "true";
+
+            voteConfirmButton.disabled = true;
+            voteCancelButton.disabled = true;
+
+            voteConfirmButton.innerHTML =
+                '<span class="vote-spinner"></span> SUBMITTING...';
+
+            HTMLFormElement.prototype.submit.call(voteForm);
+        });
+    }
+</script>
+
+</body>
+</html>

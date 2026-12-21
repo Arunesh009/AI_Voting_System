@@ -1,0 +1,820 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Verification | AI Voting System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top right, #d8f8f1, transparent 35%),
+                #f3f7fc;
+            color: #172b4d;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+
+        header {
+            background: #101c3d;
+            color: white;
+            padding: 13px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 5px 18px rgba(16, 28, 61, 0.16);
+        }
+
+        .brand-area {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 7px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: #42e8c5;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            border: 1px solid rgba(66, 232, 197, 0.5);
+            border-radius: 30px;
+            color: #42e8c5;
+            background: rgba(66, 232, 197, 0.09);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.25s;
+        }
+
+        .back-link:hover {
+            background: #42e8c5;
+            color: #101c3d;
+            transform: translateX(-3px);
+        }
+
+        .header-label {
+            color: #42e8c5;
+            background: rgba(66,232,197,0.12);
+            border: 1px solid rgba(66,232,197,0.3);
+            padding: 9px 17px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* HERO */
+
+        .hero {
+            background: linear-gradient(115deg, #14264d, #087e8b);
+            color: white;
+            text-align: center;
+            padding: 19px 15px;
+        }
+
+        .hero h1 {
+            font-size: clamp(23px, 3vw, 31px);
+            margin-bottom: 5px;
+        }
+
+        .hero p {
+            color: #d7e8f4;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* MAIN CONTENT */
+
+        main {
+            width: 100%;
+            max-width: 1080px;
+            margin: 17px auto 0;
+            padding: 0 20px;
+        }
+
+        .verification-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 23px;
+            padding: 20px;
+            background: white;
+            border: 1px solid #e5ebf3;
+            border-radius: 18px;
+            box-shadow: 0 9px 30px rgba(20,38,77,0.08);
+        }
+
+        /* CAMERA */
+
+        .camera-box {
+            height: 245px;
+            background: linear-gradient(145deg, #101c3d, #183d60);
+            border: 2px dashed #42bda9;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            display: none;
+            background: black;
+        }
+
+        .camera-placeholder {
+            color: #d7e8f4;
+            line-height: 1.7;
+        }
+
+        .camera-icon {
+            font-size: 39px;
+            margin-bottom: 5px;
+        }
+
+        .camera-placeholder h2 {
+            color: #42e8c5;
+            font-size: 19px;
+            margin-bottom: 5px;
+        }
+
+        .camera-placeholder p {
+            font-size: 13px;
+        }
+
+        /* BUTTONS */
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 9px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(120deg, #42e8c5, #19bcae);
+            color: #10243c;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #captureButton {
+            background: linear-gradient(120deg, #087e8b, #075d6a);
+            color: white;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 13px rgba(8,126,139,0.2);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* INSTRUCTIONS */
+
+        .instructions {
+            padding: 7px 5px;
+        }
+
+        .instructions h2 {
+            font-size: 21px;
+            color: #14264d;
+            margin-bottom: 17px;
+        }
+
+        .instruction {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+            align-items: center;
+            padding: 9px 11px;
+            background: #f5f9fc;
+            border: 1px solid #edf1f6;
+            border-radius: 11px;
+        }
+
+        .number {
+            min-width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            background: #dff9f2;
+            color: #087e70;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .instruction p {
+            color: #526981;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* LARGE STATUS NOTIFICATION */
+
+        .status {
+            margin-top: 13px;
+            padding: 15px 20px;
+            min-height: 65px;
+            border-radius: 13px;
+            background: #eaf4fb;
+            border: 1px solid #c9e0f1;
+            border-left: 6px solid #087e8b;
+            color: #174b70;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .status.success {
+            background: #e1f8ed;
+            border-color: #a7e5c2;
+            border-left-color: #159957;
+            color: #12683c;
+        }
+
+        .status.error {
+            background: #fff0f0;
+            border-color: #f4c4c4;
+            border-left-color: #dc3545;
+            color: #a52331;
+        }
+
+        .status.info {
+            background: #eaf4fb;
+            border-color: #c9e0f1;
+            border-left-color: #087e8b;
+            color: #174b70;
+        }
+
+        /* CENTERED VERIFICATION OVERLAY */
+
+        .verification-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(9, 20, 42, 0.72);
+            backdrop-filter: blur(5px);
+        }
+
+        .verification-overlay.show {
+            display: flex;
+        }
+
+        .verification-box {
+            width: min(360px, 100%);
+            padding: 30px 24px;
+            border-radius: 18px;
+            background: #ffffff;
+            color: #173653;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: verifyBoxIn 0.25s ease-out;
+        }
+
+        .verify-spinner {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 18px;
+            border: 5px solid #dceef0;
+            border-top-color: #087e8b;
+            border-radius: 50%;
+            animation: verifySpin 0.8s linear infinite;
+        }
+
+        .verify-check {
+            display: none;
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #e1f8ed;
+            color: #159957;
+            font-size: 32px;
+            line-height: 54px;
+            font-weight: bold;
+        }
+
+        .verification-box.verified .verify-spinner {
+            display: none;
+        }
+
+        .verification-box.verified .verify-check {
+            display: block;
+            animation: verifyBoxIn 0.25s ease-out;
+        }
+
+        .verification-box h2 {
+            margin: 0 0 8px;
+            font-size: 21px;
+        }
+
+        .verification-box p {
+            margin: 0;
+            color: #60758a;
+            font-size: 14px;
+        }
+
+        @keyframes verifySpin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes verifyBoxIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 12px 10px;
+            background: #101c3d;
+            color: #c7d4e5;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        footer strong {
+            color: #42e8c5;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 700px) {
+            header {
+                padding: 12px 5%;
+            }
+
+            .logo {
+                font-size: 19px;
+            }
+
+            .header-label {
+                font-size: 10px;
+                padding: 7px 10px;
+            }
+
+            .hero {
+                padding: 17px 12px;
+            }
+
+            main {
+                margin-top: 13px;
+                padding: 0 13px;
+            }
+
+            .verification-card {
+                grid-template-columns: 1fr;
+                padding: 15px;
+                gap: 17px;
+            }
+
+            .camera-box {
+                height: 220px;
+            }
+
+            .instructions {
+                padding: 0;
+            }
+
+            .instructions h2 {
+                font-size: 19px;
+                margin-bottom: 10px;
+            }
+
+            .instruction {
+                margin-bottom: 8px;
+            }
+
+            .status {
+                font-size: 13px;
+                padding: 13px;
+            }
+
+            footer {
+                margin-top: 20px;
+            }
+        }
+
+        @media(max-height: 750px) and (min-width: 701px) {
+            .hero {
+                padding: 12px;
+            }
+
+            main {
+                margin-top: 12px;
+            }
+
+            .verification-card {
+                padding: 15px 20px;
+                gap: 18px;
+            }
+
+            .camera-box {
+                height: 205px;
+            }
+
+            .instructions h2 {
+                margin-bottom: 10px;
+            }
+
+            .instruction {
+                margin-bottom: 9px;
+                padding: 7px 10px;
+            }
+
+            .status {
+                margin-top: 9px;
+                min-height: 55px;
+                padding: 10px 15px;
+            }
+
+            footer {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand-area">
+        <div class="logo">AI <span>VOTING</span> SYSTEM</div>
+
+        <a href="/voter/login" class="back-link">
+            &#8592; Back to Login
+        </a>
+    </div>
+
+    <div class="header-label">FACE VERIFICATION</div>
+</header>
+
+<section class="hero">
+    <h1>Identity Verification</h1>
+    <p>Verify your registered identity before proceeding to the voter portal.</p>
+</section>
+
+<main>
+
+    <input
+        type="hidden"
+        id="csrf-token"
+        value="{{ csrf_token }}"
+    >
+
+    <section class="verification-card">
+
+        <div>
+            <div class="camera-box">
+
+                <div class="camera-placeholder" id="cameraPlaceholder">
+                    <div class="camera-icon">&#128247;</div>
+                    <h2>Camera Preview</h2>
+                    <p>Start your camera to continue.</p>
+                </div>
+
+                <video id="camera" autoplay playsinline muted></video>
+
+            </div>
+
+            <div class="controls">
+
+                <button id="startButton" type="button">
+                    Start Camera
+                </button>
+
+                <button id="captureButton" type="button" disabled>
+                    Verify Face
+                </button>
+
+            </div>
+        </div>
+
+        <div class="instructions">
+
+            <h2>Verification Instructions</h2>
+
+            <div class="instruction">
+                <div class="number">1</div>
+                <p>Allow camera access when your browser asks.</p>
+            </div>
+
+            <div class="instruction">
+                <div class="number">2</div>
+                <p>Look directly towards the camera.</p>
+            </div>
+
+            <div class="instruction">
+                <div class="number">3</div>
+                <p>Keep your face clearly visible and well lit.</p>
+            </div>
+
+            <div class="instruction">
+                <div class="number">4</div>
+                <p>Press Verify Face and wait for the result.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="status info" id="status" role="status" aria-live="polite">
+        Camera has not started. Press Start Camera to begin verification.
+    </div>
+
+    <div class="verification-overlay" id="verificationOverlay"
+         role="status" aria-live="polite" aria-hidden="true">
+        <div class="verification-box" id="verificationBox">
+            <div class="verify-spinner"></div>
+            <div class="verify-check">&#10003;</div>
+            <h2 id="verificationTitle">Verifying User</h2>
+            <p id="verificationMessage">Please wait while we check your identity.</p>
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    AI Voting System | Voter Portal<br>
+    Designed &amp; Developed by <strong>Arunesh</strong><br>
+    &copy; 2026 Arunesh. All Rights Reserved.
+</footer>
+
+<script>
+
+    const csrfToken = document.getElementById("csrf-token").value;
+
+    const video = document.getElementById("camera");
+    const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+
+    const startButton = document.getElementById("startButton");
+    const captureButton = document.getElementById("captureButton");
+
+    const statusBox = document.getElementById("status");
+    const verificationOverlay = document.getElementById("verificationOverlay");
+    const verificationBox = document.getElementById("verificationBox");
+    const verificationTitle = document.getElementById("verificationTitle");
+    const verificationMessage = document.getElementById("verificationMessage");
+
+    function showVerificationOverlay() {
+        verificationBox.classList.remove("verified");
+        verificationTitle.textContent = "Verifying User";
+        verificationMessage.textContent = "Please wait while we check your identity.";
+        verificationOverlay.classList.add("show");
+        verificationOverlay.setAttribute("aria-hidden", "false");
+    }
+
+    function hideVerificationOverlay() {
+        verificationOverlay.classList.remove("show");
+        verificationOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    let cameraStream = null;
+    let verificationSuccessful = false;
+
+    function setStatus(message, type = "info") {
+
+        statusBox.textContent = message;
+
+        statusBox.className = "status " + type;
+    }
+
+    async function startCamera() {
+
+        if (verificationSuccessful) {
+            return;
+        }
+
+        try {
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                setStatus(
+                    "Camera is not supported by this browser.",
+                    "error"
+                );
+                return;
+            }
+
+            setStatus("Starting camera. Please wait...", "info");
+
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: "user"
+                },
+                audio: false
+            });
+
+            video.srcObject = cameraStream;
+
+            video.style.display = "block";
+            cameraPlaceholder.style.display = "none";
+
+            await video.play();
+
+            startButton.disabled = true;
+            captureButton.disabled = false;
+
+            setStatus(
+                "Camera started successfully. Look at the camera and press Verify Face.",
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            setStatus(
+                "Could not access camera. Please allow camera permission and try again.",
+                "error"
+            );
+        }
+    }
+
+    async function verifyFace() {
+
+        if (!cameraStream || verificationSuccessful) {
+            setStatus(
+                "Please start the camera before verification.",
+                "error"
+            );
+            return;
+        }
+
+        if (!video.videoWidth || !video.videoHeight) {
+            setStatus(
+                "Camera is not ready. Please wait and try again.",
+                "error"
+            );
+            return;
+        }
+
+        captureButton.disabled = true;
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        const context = canvas.getContext("2d");
+
+        context.drawImage(
+            video,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        canvas.toBlob(async function(blob) {
+
+            if (!blob) {
+                setStatus("Could not capture camera image.", "error");
+                captureButton.disabled = false;
+                return;
+            }
+
+            const formData = new FormData();
+
+            formData.append(
+                "frame",
+                blob,
+                "camera.jpg"
+            );
+
+            showVerificationOverlay();
+            setStatus("Checking your identity. Please wait...", "info");
+
+            try {
+
+                const response = await fetch("/voter/verify-face", {
+                    method: "POST",
+                    headers: {
+                        "X-CSRF-Token": csrfToken
+                    },
+                    body: formData,
+                    credentials: "same-origin"
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+
+                    verificationSuccessful = true;
+
+                    verificationBox.classList.add("verified");
+                    verificationTitle.textContent = "Verification Successful";
+                    verificationMessage.textContent = "Opening your dashboard...";
+
+                    setStatus("Identity verified successfully.", "success");
+
+                    stopCamera();
+
+                    captureButton.disabled = true;
+                    startButton.disabled = true;
+
+                    setTimeout(function() {
+                        window.location.assign("/voter");
+                    }, 2000);
+
+                } else {
+
+                    hideVerificationOverlay();
+
+                    setStatus(
+                        result.message || "Face verification failed.",
+                        "error"
+                    );
+
+                    captureButton.disabled = false;
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                hideVerificationOverlay();
+
+                setStatus(
+                    "Could not connect to the verification server. Please try again.",
+                    "error"
+                );
+
+                captureButton.disabled = false;
+            }
+
+        }, "image/jpeg", 0.85);
+    }
+
+    function stopCamera() {
+
+        if (cameraStream) {
+
+            cameraStream.getTracks().forEach(function(track) {
+                track.stop();
+            });
+
+            cameraStream = null;
+        }
+
+        video.srcObject = null;
+    }
+
+    startButton.addEventListener("click", startCamera);
+    captureButton.addEventListener("click", verifyFace);
+
+    window.addEventListener("beforeunload", stopCamera);
+
+</script>
+
+</body>
+</html>
